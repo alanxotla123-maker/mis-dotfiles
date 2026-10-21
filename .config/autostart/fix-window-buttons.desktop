@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Fix Window Buttons (Mac Titlebar Only)
+Exec=/home/alanxotla/.local/bin/fix_window_buttons.sh
+X-KDE-AutostartPhase=2
+NoDisplay=true

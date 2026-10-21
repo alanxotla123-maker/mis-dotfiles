@@ -120,7 +120,7 @@ popupWidth=560
 
 [Containments][32][Applets][35][Configuration][Appearance]
 autoFontAndSize=false
-customDateFormat=HH:mm   ddd d MMM
+customDateFormat=ddd d MMM
 dateDisplayFormat=BesideTime
 dateFormat=custom
 fontFamily=SF Pro Text
@@ -310,7 +310,7 @@ popupWidth=560
 
 [Containments][59][Applets][62][Configuration][Appearance]
 autoFontAndSize=false
-customDateFormat=HH:mm   ddd d MMM
+customDateFormat=ddd d MMM
 dateDisplayFormat=BesideTime
 dateFormat=custom
 fontFamily=SF Pro Text
