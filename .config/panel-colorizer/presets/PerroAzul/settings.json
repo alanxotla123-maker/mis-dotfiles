@@ -1,0 +1,793 @@
+{
+  "globalSettings": {
+    "panel": {
+      "normal": {
+        "enabled": false,
+        "blurBehind": false,
+        "backgroundColor": {
+          "enabled": true,
+          "lightnessValue": 0.5,
+          "saturationValue": 0.5,
+          "alpha": 1,
+          "systemColor": "backgroundColor",
+          "systemColorSet": "View",
+          "custom": "#013eff",
+          "list": [
+            "#ED8796",
+            "#A6DA95",
+            "#EED49F",
+            "#8AADF4",
+            "#F5BDE6",
+            "#8BD5CA",
+            "#f5a97f"
+          ],
+          "followColor": 0,
+          "saturationEnabled": false,
+          "lightnessEnabled": false,
+          "animation": {
+            "enabled": false,
+            "interval": 3000,
+            "smoothing": 800
+          },
+          "sourceType": 1
+        },
+        "foregroundColor": {
+          "enabled": false,
+          "lightnessValue": 0.5,
+          "saturationValue": 0.5,
+          "alpha": 1,
+          "systemColor": "highlightColor",
+          "systemColorSet": "View",
+          "custom": "#fc0000",
+          "list": [
+            "#ED8796",
+            "#A6DA95",
+            "#EED49F",
+            "#8AADF4",
+            "#F5BDE6",
+            "#8BD5CA",
+            "#f5a97f"
+          ],
+          "followColor": 0,
+          "saturationEnabled": false,
+          "lightnessEnabled": false,
+          "animation": {
+            "enabled": false,
+            "interval": 3000,
+            "smoothing": 800
+          },
+          "sourceType": 1
+        },
+        "radius": {
+          "enabled": false,
+          "corner": {
+            "topLeft": 5,
+            "topRight": 5,
+            "bottomRight": 5,
+            "bottomLeft": 5
+          }
+        },
+        "margin": {
+          "enabled": false,
+          "side": {
+            "right": 0,
+            "left": 0,
+            "top": 0,
+            "bottom": 0
+          }
+        },
+        "padding": {
+          "enabled": false,
+          "side": {
+            "right": 0,
+            "left": 0,
+            "top": 0,
+            "bottom": 0
+          }
+        },
+        "border": {
+          "enabled": false,
+          "customSides": false,
+          "custom": {
+            "widths": {
+              "left": 0,
+              "bottom": 3,
+              "right": 0,
+              "top": 0
+            },
+            "margin": {
+              "enabled": false,
+              "side": {
+                "right": 0,
+                "left": 0,
+                "top": 0,
+                "bottom": 0
+              }
+            },
+            "radius": {
+              "enabled": false,
+              "corner": {
+                "topLeft": 5,
+                "topRight": 5,
+                "bottomRight": 5,
+                "bottomLeft": 5
+              }
+            }
+          },
+          "width": 0,
+          "color": {
+            "lightnessValue": 0.5,
+            "saturationValue": 0.5,
+            "alpha": 1,
+            "systemColor": "highlightColor",
+            "systemColorSet": "View",
+            "custom": "#ff6c06",
+            "list": [
+              "#ED8796",
+              "#A6DA95",
+              "#EED49F",
+              "#8AADF4",
+              "#F5BDE6",
+              "#8BD5CA",
+              "#f5a97f"
+            ],
+            "followColor": 0,
+            "saturationEnabled": false,
+            "lightnessEnabled": false,
+            "animation": {
+              "enabled": false,
+              "interval": 3000,
+              "smoothing": 800
+            },
+            "sourceType": 1,
+            "enabled": true
+          }
+        },
+        "shadow": {
+          "background": {
+            "enabled": false,
+            "color": {
+              "lightnessValue": 0.5,
+              "saturationValue": 0.5,
+              "alpha": 1,
+              "systemColor": "backgroundColor",
+              "systemColorSet": "View",
+              "custom": "#000000",
+              "list": [
+                "#ED8796",
+                "#A6DA95",
+                "#EED49F",
+                "#8AADF4",
+                "#F5BDE6",
+                "#8BD5CA",
+                "#f5a97f"
+              ],
+              "followColor": 0,
+              "saturationEnabled": false,
+              "lightnessEnabled": false,
+              "animation": {
+                "enabled": false,
+                "interval": 3000,
+                "smoothing": 800
+              },
+              "sourceType": 1,
+              "enabled": true
+            },
+            "size": 5,
+            "xOffset": 0,
+            "yOffset": 0
+          },
+          "foreground": {
+            "enabled": false,
+            "color": {
+              "lightnessValue": 0.5,
+              "saturationValue": 0.5,
+              "alpha": 1,
+              "systemColor": "backgroundColor",
+              "systemColorSet": "View",
+              "custom": "#000000",
+              "list": [
+                "#ED8796",
+                "#A6DA95",
+                "#EED49F",
+                "#8AADF4",
+                "#F5BDE6",
+                "#8BD5CA",
+                "#f5a97f"
+              ],
+              "followColor": 0,
+              "saturationEnabled": false,
+              "lightnessEnabled": false,
+              "animation": {
+                "enabled": false,
+                "interval": 3000,
+                "smoothing": 800
+              },
+              "sourceType": 1,
+              "enabled": true
+            },
+            "size": 5,
+            "xOffset": 0,
+            "yOffset": 0
+          }
+        },
+        "floatingApplets": true
+      }
+    },
+    "widgets": {
+      "normal": {
+        "enabled": true,
+        "blurBehind": false,
+        "backgroundColor": {
+          "enabled": true,
+          "lightnessValue": 0.5,
+          "saturationValue": 0.5,
+          "alpha": 0.92,
+          "systemColor": "backgroundColor",
+          "systemColorSet": "View",
+          "custom": "#091a3e",
+          "list": [
+            "#091a3e",
+            "#091a3e",
+            "#091a3e",
+            "#091a3e",
+            "#091a3e",
+            "#091a3e",
+            "#091a3e"
+          ],
+          "followColor": 0,
+          "saturationEnabled": false,
+          "lightnessEnabled": false,
+          "animation": {
+            "enabled": false,
+            "interval": 3000,
+            "smoothing": 800
+          },
+          "sourceType": 0
+        },
+        "foregroundColor": {
+          "enabled": true,
+          "lightnessValue": 0.5,
+          "saturationValue": 0.5,
+          "alpha": 1.0,
+          "systemColor": "highlightColor",
+          "systemColorSet": "View",
+          "custom": "#e2e8f0",
+          "list": [
+            "#60a5fa",
+            "#e2e8f0",
+            "#34d399",
+            "#f87171",
+            "#a78bfa"
+          ],
+          "followColor": 0,
+          "saturationEnabled": false,
+          "lightnessEnabled": false,
+          "animation": {
+            "enabled": false,
+            "interval": 3000,
+            "smoothing": 800
+          },
+          "sourceType": 2
+        },
+        "radius": {
+          "enabled": true,
+          "corner": {
+            "topLeft": 9999,
+            "topRight": 9999,
+            "bottomRight": 9999,
+            "bottomLeft": 9999
+          }
+        },
+        "margin": {
+          "enabled": true,
+          "side": {
+            "left": 4,
+            "right": 4,
+            "top": 3,
+            "bottom": 3
+          }
+        },
+        "spacing": 6,
+        "border": {
+          "enabled": true,
+          "customSides": false,
+          "custom": {
+            "widths": {
+              "left": 0,
+              "bottom": 3,
+              "right": 0,
+              "top": 0
+            },
+            "margin": {
+              "enabled": false,
+              "side": {
+                "right": 0,
+                "left": 0,
+                "top": 0,
+                "bottom": 0
+              }
+            },
+            "radius": {
+              "enabled": false,
+              "corner": {
+                "topLeft": 5,
+                "topRight": 5,
+                "bottomRight": 5,
+                "bottomLeft": 5
+              }
+            }
+          },
+          "width": 1,
+          "color": {
+            "enabled": true,
+            "custom": "#3b82f6",
+            "alpha": 0.35,
+            "sourceType": 0
+          }
+        },
+        "shadow": {
+          "background": {
+            "enabled": false,
+            "color": {
+              "lightnessValue": 0.5,
+              "saturationValue": 0.5,
+              "alpha": 1,
+              "systemColor": "backgroundColor",
+              "systemColorSet": "View",
+              "custom": "#101010",
+              "list": [
+                "#ED8796",
+                "#A6DA95",
+                "#EED49F",
+                "#8AADF4",
+                "#F5BDE6",
+                "#8BD5CA",
+                "#f5a97f"
+              ],
+              "followColor": 0,
+              "saturationEnabled": false,
+              "lightnessEnabled": false,
+              "animation": {
+                "enabled": false,
+                "interval": 3000,
+                "smoothing": 800
+              },
+              "sourceType": 0,
+              "enabled": true
+            },
+            "size": 2,
+            "xOffset": 0,
+            "yOffset": 0
+          },
+          "foreground": {
+            "enabled": false,
+            "color": {
+              "lightnessValue": 0.5,
+              "saturationValue": 0.5,
+              "alpha": 1,
+              "systemColor": "backgroundColor",
+              "systemColorSet": "View",
+              "custom": "#000000",
+              "list": [
+                "#ED8796",
+                "#A6DA95",
+                "#EED49F",
+                "#8AADF4",
+                "#F5BDE6",
+                "#8BD5CA",
+                "#f5a97f"
+              ],
+              "followColor": 0,
+              "saturationEnabled": false,
+              "lightnessEnabled": false,
+              "animation": {
+                "enabled": false,
+                "interval": 3000,
+                "smoothing": 800
+              },
+              "sourceType": 1,
+              "enabled": true
+            },
+            "size": 5,
+            "xOffset": 0,
+            "yOffset": 0
+          }
+        }
+      }
+    },
+    "trayWidgets": {
+      "normal": {
+        "enabled": true,
+        "blurBehind": false,
+        "backgroundColor": {
+          "enabled": true,
+          "custom": "#091a3e",
+          "alpha": 0.92,
+          "sourceType": 0
+        },
+        "foregroundColor": {
+          "enabled": true,
+          "custom": "#ffffff",
+          "alpha": 1.0,
+          "sourceType": 0
+        },
+        "radius": {
+          "enabled": true,
+          "corner": {
+            "topLeft": 9999,
+            "topRight": 9999,
+            "bottomRight": 9999,
+            "bottomLeft": 9999
+          }
+        },
+        "margin": {
+          "enabled": true,
+          "side": {
+            "left": 3,
+            "right": 3,
+            "top": 2,
+            "bottom": 2
+          }
+        },
+        "border": {
+          "enabled": true,
+          "width": 1,
+          "color": {
+            "enabled": true,
+            "custom": "#3b82f6",
+            "alpha": 0.35,
+            "sourceType": 0
+          }
+        },
+        "shadow": {
+          "background": {
+            "enabled": false,
+            "color": {
+              "lightnessValue": 0.5,
+              "saturationValue": 0.5,
+              "alpha": 1,
+              "systemColor": "backgroundColor",
+              "systemColorSet": "View",
+              "custom": "#000000",
+              "list": [
+                "#ED8796",
+                "#A6DA95",
+                "#EED49F",
+                "#8AADF4",
+                "#F5BDE6",
+                "#8BD5CA",
+                "#f5a97f"
+              ],
+              "followColor": 0,
+              "saturationEnabled": false,
+              "lightnessEnabled": false,
+              "animation": {
+                "enabled": false,
+                "interval": 3000,
+                "smoothing": 800
+              },
+              "sourceType": 1,
+              "enabled": true
+            },
+            "size": 5,
+            "xOffset": 0,
+            "yOffset": 0
+          },
+          "foreground": {
+            "enabled": false,
+            "color": {
+              "lightnessValue": 0.5,
+              "saturationValue": 0.5,
+              "alpha": 1,
+              "systemColor": "backgroundColor",
+              "systemColorSet": "View",
+              "custom": "#000000",
+              "list": [
+                "#ED8796",
+                "#A6DA95",
+                "#EED49F",
+                "#8AADF4",
+                "#F5BDE6",
+                "#8BD5CA",
+                "#f5a97f"
+              ],
+              "followColor": 0,
+              "saturationEnabled": false,
+              "lightnessEnabled": false,
+              "animation": {
+                "enabled": false,
+                "interval": 3000,
+                "smoothing": 800
+              },
+              "sourceType": 1,
+              "enabled": true
+            },
+            "size": 5,
+            "xOffset": 0,
+            "yOffset": 0
+          }
+        }
+      }
+    },
+    "stockPanelSettings": {
+      "position": {
+        "enabled": false,
+        "value": "top"
+      },
+      "alignment": {
+        "enabled": false,
+        "value": "center"
+      },
+      "lengthMode": {
+        "enabled": false,
+        "value": "fill"
+      },
+      "visibility": {
+        "enabled": false,
+        "value": "none"
+      },
+      "opacity": {
+        "enabled": false,
+        "value": "adaptive"
+      },
+      "floating": {
+        "enabled": false,
+        "value": false
+      },
+      "thickness": {
+        "enabled": false,
+        "value": 48
+      },
+      "visible": {
+        "enabled": false,
+        "value": true
+      }
+    },
+    "configurationOverrides": {
+      "overrides": {
+        "AccentRightTray": {
+          "disabledFallback": true,
+          "normal": {
+            "enabled": false,
+            "backgroundColor": {
+              "enabled": false
+            }
+          }
+        },
+        "AccentRightPower": {
+          "disabledFallback": true,
+          "normal": {
+            "enabled": true,
+            "backgroundColor": {
+              "enabled": true,
+              "sourceType": 0,
+              "custom": "#2563eb",
+              "alpha": 0.95
+            },
+            "foregroundColor": {
+              "enabled": true,
+              "sourceType": 0,
+              "custom": "#ffffff",
+              "alpha": 1.0
+            },
+            "border": {
+              "enabled": true,
+              "width": 1,
+              "color": {
+                "enabled": true,
+                "sourceType": 0,
+                "custom": "#60a5fa",
+                "alpha": 0.5
+              }
+            },
+            "margin": {
+              "enabled": true,
+              "side": {
+                "left": 2,
+                "right": 5,
+                "top": 2,
+                "bottom": 2
+              }
+            },
+            "radius": {
+              "enabled": true,
+              "corner": {
+                "topLeft": 9999,
+                "topRight": 9999,
+                "bottomRight": 9999,
+                "bottomLeft": 9999
+              }
+            }
+          }
+        },
+        "DigitalClock": {
+          "disabledFallback": true,
+          "normal": {
+            "enabled": true,
+            "backgroundColor": {
+              "enabled": true,
+              "sourceType": 0,
+              "custom": "#091a3e",
+              "alpha": 0.92
+            },
+            "foregroundColor": {
+              "enabled": true,
+              "sourceType": 0,
+              "custom": "#FFFFFF",
+              "alpha": 1.0
+            },
+            "border": {
+              "enabled": true,
+              "width": 1,
+              "color": {
+                "enabled": true,
+                "sourceType": 0,
+                "custom": "#3b82f6",
+                "alpha": 0.35
+              }
+            },
+            "radius": {
+              "enabled": true,
+              "corner": {
+                "topLeft": 9999,
+                "topRight": 9999,
+                "bottomRight": 9999,
+                "bottomLeft": 9999
+              }
+            },
+            "margin": {
+              "enabled": true,
+              "side": {
+                "left": 8,
+                "right": 8,
+                "top": 2,
+                "bottom": 2
+              }
+            }
+          }
+        },
+        "Launcher": {
+          "disabledFallback": true,
+          "normal": {
+            "enabled": true,
+            "backgroundColor": {
+              "enabled": true,
+              "sourceType": 0,
+              "custom": "#091a3e",
+              "alpha": 0.92
+            },
+            "foregroundColor": {
+              "enabled": true,
+              "sourceType": 0,
+              "custom": "#38BDF8",
+              "alpha": 1.0
+            },
+            "border": {
+              "enabled": true,
+              "width": 1,
+              "color": {
+                "enabled": true,
+                "sourceType": 0,
+                "custom": "#3b82f6",
+                "alpha": 0.35
+              }
+            },
+            "radius": {
+              "enabled": true,
+              "corner": {
+                "topLeft": 9999,
+                "topRight": 9999,
+                "bottomRight": 9999,
+                "bottomLeft": 9999
+              }
+            },
+            "margin": {
+              "enabled": true,
+              "side": {
+                "left": 6,
+                "right": 3,
+                "top": 2,
+                "bottom": 2
+              }
+            }
+          }
+        },
+        "Pager": {
+          "disabledFallback": true,
+          "normal": {
+            "enabled": true,
+            "backgroundColor": {
+              "enabled": true,
+              "sourceType": 0,
+              "custom": "#091a3e",
+              "alpha": 0.92
+            },
+            "foregroundColor": {
+              "enabled": true,
+              "sourceType": 0,
+              "custom": "#38BDF8",
+              "alpha": 1.0
+            },
+            "border": {
+              "enabled": true,
+              "width": 1,
+              "color": {
+                "enabled": true,
+                "sourceType": 0,
+                "custom": "#3b82f6",
+                "alpha": 0.35
+              }
+            },
+            "radius": {
+              "enabled": true,
+              "corner": {
+                "topLeft": 9999,
+                "topRight": 9999,
+                "bottomRight": 9999,
+                "bottomLeft": 9999
+              }
+            },
+            "margin": {
+              "enabled": true,
+              "side": {
+                "left": 3,
+                "right": 4,
+                "top": 2,
+                "bottom": 2
+              }
+            }
+          }
+        }
+      },
+      "associations": [
+        {
+          "id": -1,
+          "name": "org.kde.plasma.systemtray",
+          "presets": [
+            "AccentRightTray"
+          ]
+        },
+        {
+          "id": -1,
+          "name": "org.kde.plasma.lock_logout",
+          "presets": [
+            "AccentRightPower"
+          ]
+        },
+        {
+          "id": -1,
+          "name": "org.kde.plasma.digitalclock",
+          "presets": [
+            "DigitalClock"
+          ]
+        },
+        {
+          "id": -1,
+          "name": "org.kde.mac-tahoe-liquid-kde.launcher",
+          "presets": [
+            "Launcher"
+          ]
+        },
+        {
+          "id": -1,
+          "name": "org.kde.plasma.pager",
+          "presets": [
+            "Pager"
+          ]
+        }
+      ]
+    },
+    "nativePanel": {
+      "background": {
+        "enabled": false,
+        "opacity": 0,
+        "shadow": false
+      },
+      "floatingDialogs": true,
+      "floatingDialogsAllowOverride": true
+    }
+  },
+  "isEnabled": true,
+  "islandsEnabled": false
+}
