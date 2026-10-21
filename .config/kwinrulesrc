@@ -26,10 +26,11 @@ wmclasscomplete=false
 wmclassmatch=2
 
 [4]
-Description=Stremio Native Titlebar
-decorationpolicy=server
+Description=Stremio Client Titlebar
+decorationpolicy=client
 decorationpolicyrule=2
-noborder=false
+noborder=true
+noborderrule=2
 wmclass=stremio
 wmclasscomplete=false
 wmclassmatch=2

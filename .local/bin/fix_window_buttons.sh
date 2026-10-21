@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Hide duplicate client-side window control buttons (close/minimize/maximize)
-# in GTK/Chromium/Brave so only KWin's macOS traffic light titlebar is shown.
+# Enforce macOS layout (close,minimize,maximize:) for GTK and Flatpak applications
 sleep 2
-dconf write /org/gnome/desktop/wm/preferences/button-layout "':'" 2>/dev/null || true
-sed -i 's/^gtk-decoration-layout=.*/gtk-decoration-layout=:/' ~/.config/gtk-3.0/settings.ini ~/.config/gtk-4.0/settings.ini 2>/dev/null || true
-sed -i 's/^Gtk\/DecorationLayout .*/Gtk\/DecorationLayout ":"/' ~/.config/xsettingsd/xsettingsd.conf 2>/dev/null || true
+dconf write /org/gnome/desktop/wm/preferences/button-layout "'close,minimize,maximize:'" 2>/dev/null || true
+sed -i 's/^gtk-decoration-layout=.*/gtk-decoration-layout=close,minimize,maximize:/' ~/.config/gtk-3.0/settings.ini ~/.config/gtk-4.0/settings.ini 2>/dev/null || true
+sed -i 's/^Gtk\/DecorationLayout .*/Gtk\/DecorationLayout "close,minimize,maximize:"/' ~/.config/xsettingsd/xsettingsd.conf 2>/dev/null || true
 killall -HUP xsettingsd 2>/dev/null || true
