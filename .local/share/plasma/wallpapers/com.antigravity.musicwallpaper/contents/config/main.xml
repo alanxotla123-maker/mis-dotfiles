@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd" >
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="MusicMode" type="bool">
+      <label>Music mode active</label>
+      <default>false</default>
+    </entry>
+    <entry name="DefaultWallpaper" type="String">
+      <label>Default wallpaper path</label>
+      <default>file:///home/alanxotla/.local/share/wallpapers/PerroAzul/contents/images/1920x1200.png</default>
+    </entry>
+  </group>
+</kcfg>

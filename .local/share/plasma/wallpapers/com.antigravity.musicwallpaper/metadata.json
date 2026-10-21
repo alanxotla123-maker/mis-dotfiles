@@ -1,0 +1,10 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Id": "com.antigravity.musicwallpaper",
+        "Name": "Music Waves Wallpaper",
+        "Description": "Dynamic music wallpaper with album art, fade overlay and waves",
+        "Authors": [{ "Name": "Antigravity" }],
+        "Icon": "media-optical-audio"
+    }
+}
