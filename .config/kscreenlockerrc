@@ -1,0 +1,7 @@
+[Greeter]
+WallpaperPlugin=org.kde.image
+
+[Greeter][Wallpaper][org.kde.image][General]
+FillMode=2
+Image=file:///home/alanxotla/.local/share/wallpapers/PerroAzul/contents/images/3840x2400.png
+PreviewImage=file:///home/alanxotla/.local/share/wallpapers/PerroAzul/contents/images/3840x2400.png

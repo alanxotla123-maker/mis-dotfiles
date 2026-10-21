@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Antigravity"
+            }
+        ],
+        "Id": "PerroAzul",
+        "Name": "Perro Azul",
+        "License": "CC-BY-SA-4.0"
+    }
+}
