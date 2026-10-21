@@ -9,6 +9,13 @@ TMP_FILE="$CACHE_FILE.tmp"
 
 mkdir -p "$CACHE_DIR"
 
+# If user downloaded basic.ics to ~/Downloads, copy it to cache
+if [ -f "$HOME/Downloads/basic.ics" ]; then
+    cp "$HOME/Downloads/basic.ics" "$CACHE_FILE"
+    echo "Calendar loaded from ~/Downloads/basic.ics"
+    exit 0
+fi
+
 # Download with curl using standard User-Agent header
 if curl -s -f -L \
     -A "Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0" \

@@ -111,20 +111,26 @@ PlasmoidItem {
     }
 
     function _tryLoadLocalCache() {
-        var cacheXhr = new XMLHttpRequest();
-        cacheXhr.open("GET", "file:///home/alanxotla/.cache/google_calendar.ics");
-        cacheXhr.onreadystatechange = function() {
-            if (cacheXhr.readyState === XMLHttpRequest.DONE) {
-                if (cacheXhr.status === 200 || cacheXhr.status === 0) {
-                    var text = cacheXhr.responseText;
-                    if (text && text.indexOf("BEGIN:VCALENDAR") !== -1 && !root.lastIcsText) {
-                        root.lastIcsText = text;
-                        root._parseIcsAndSetEvents(text);
+        var paths = [
+            "file:///home/alanxotla/.cache/google_calendar.ics",
+            "file:///home/alanxotla/Downloads/basic.ics"
+        ];
+        paths.forEach(function(p) {
+            var cacheXhr = new XMLHttpRequest();
+            cacheXhr.open("GET", p);
+            cacheXhr.onreadystatechange = function() {
+                if (cacheXhr.readyState === XMLHttpRequest.DONE) {
+                    if (cacheXhr.status === 200 || cacheXhr.status === 0) {
+                        var text = cacheXhr.responseText;
+                        if (text && text.indexOf("BEGIN:VCALENDAR") !== -1 && !root.lastIcsText) {
+                            root.lastIcsText = text;
+                            root._parseIcsAndSetEvents(text);
+                        }
                     }
                 }
-            }
-        };
-        cacheXhr.send();
+            };
+            cacheXhr.send();
+        });
     }
 
     function _parseIcsAndSetEvents(icsText) {
