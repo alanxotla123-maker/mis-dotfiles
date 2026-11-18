@@ -1,2 +1,5 @@
 window-decoration = server
 gtk-titlebar = true
+background-opacity = 0.82
+background-blur = true
+
