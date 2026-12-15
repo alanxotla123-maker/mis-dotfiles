@@ -17,6 +17,7 @@ import Quickshell.Widgets
 import "../../theme"
 import "../../services"
 import "../../components"
+import "../../components/media"
 
 // The music's detail when its lyrics are known: the cover large with the
 // track, the progress and the transport under it, and the lyrics beside it,
@@ -40,58 +41,55 @@ Item {
         return `${minutes}:${rest < 10 ? "0" : ""}${rest}`
     }
 
+    // ── THEME AMBIENT ───────────────────────────────────────────────────────
+
+    MediaThemeOverlay {
+        anchors.fill: parent
+        z: 0
+        ambientOnly: true
+        cornerRadius: Theme.radiusLarge
+        washOpacity: 0.18
+        backdropOpacity: 0.45
+    }
+
     // ── PLAYER ──────────────────────────────────────────────────────────────
 
     Column {
         id: player
+        z: 1
 
         x: root.inset
         anchors.verticalCenter: parent.verticalCenter
         width: root.coverSize
         spacing: 14
 
-        ClippingRectangle {
+        VinylDisc {
             width: root.coverSize
             height: width
-            radius: width * Theme.pictureCorner * 0.5
-            color: "transparent"
-
-            Image {
-                id: art
-
-                anchors.fill: parent
-                source: MediaService.artUrl
-                visible: source != "" && status === Image.Ready
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                // Fixed, not the cover's size: the island grows round the
-                // panel, and a size per frame would reload it per frame.
-                sourceSize.width: 600
-                sourceSize.height: 600
-            }
-
-            Text {
-                anchors.centerIn: parent
-                visible: !art.visible
-                text: "󰎇"
-                font.family: Theme.fontMono
-                font.pixelSize: Math.round(root.coverSize * 0.6)
-                color: Theme.text
-            }
+            showHousing: true
+            housingRadius: width * Theme.pictureCorner * 0.5
+            artUrl: MediaThemeService.resolvedArtUrl
+            fallbackArtUrl: MediaService.artUrl
+            spinning: MediaService.playing
+            accentColor: MediaThemeService.accentColor
         }
 
         Column {
             width: parent.width
             spacing: 2
 
-            Text {
+            GlitchTitle {
                 width: parent.width
                 text: MediaService.title || MediaService.identity
-                elide: Text.ElideRight
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeLarge
-                font.weight: Font.Bold
+                fontFamily: Theme.fontFamily
+                pixelSize: Theme.fontSizeLarge
+                fontWeight: Font.Bold
                 color: Theme.text
+                glitchEnabled: MediaThemeService.isSpiderVerse
+                glitchActive: lyricsBurst.glitchActive
+                glitchX: lyricsBurst.glitchX
+                glitchColorA: lyricsBurst.glitchColorA
+                glitchColorB: lyricsBurst.glitchColorB
             }
 
             Text {
@@ -118,7 +116,7 @@ Item {
                 anchors.top: parent.top
                 implicitHeight: seekMouse.containsMouse ? 6 : 4
                 progress: MediaService.progress
-                fillColor: Theme.indicator
+                fillColor: MediaThemeService.accentColor
 
                 Behavior on implicitHeight {
                     NumberAnimation { duration: Theme.durationFast; easing.type: Theme.easing }
@@ -265,7 +263,7 @@ Item {
                 font.family: Theme.fontDisplay
                 font.pixelSize: 26
                 font.weight: Font.Bold
-                color: Theme.text
+                color: verse.away === 0 && MediaThemeService.hasSpecialTheme ? MediaThemeService.accentColor : Theme.text
                 opacity: verse.away === 0 ? 1 : Math.max(0.16, 0.42 - 0.09 * (verse.away - 1))
 
                 Behavior on opacity {
@@ -294,5 +292,14 @@ Item {
                 GradientStop { position: 1.0; color: "transparent" }
             }
         }
+    }
+
+    MediaThemeOverlay {
+        id: lyricsBurst
+        anchors.fill: parent
+        z: 3
+        burstOnly: true
+        cornerRadius: Theme.radiusLarge
+        burstIntensity: 1.4
     }
 }

@@ -18,6 +18,7 @@ singleton BatteryService     1.0 services/BatteryService.qml
 singleton BrightnessService  1.0 services/BrightnessService.qml
 singleton OsdService         1.0 services/OsdService.qml
 singleton MediaService       1.0 services/MediaService.qml
+singleton MediaThemeService  1.0 services/MediaThemeService.qml
 singleton LyricsService      1.0 services/LyricsService.qml
 singleton NotificationService 1.0 services/NotificationService.qml
 singleton FaceService        1.0 services/FaceService.qml
@@ -125,6 +126,13 @@ CornerGuard      1.0 components/CornerGuard.qml
 ScreenCorner     1.0 components/ScreenCorner.qml
 BezelOutline     1.0 components/BezelOutline.qml
 BezelShape       1.0 components/BezelShape.qml
+SpiderVerseGlitchFx 1.0 components/media/SpiderVerseGlitchFx.qml
+DoomKrackleAura  1.0 components/media/DoomKrackleAura.qml
+MediaSnowFx      1.0 components/media/MediaSnowFx.qml
+VinylDisc        1.0 components/media/VinylDisc.qml
+GlitchTitle      1.0 components/media/GlitchTitle.qml
+MediaThemeOverlay 1.0 components/media/MediaThemeOverlay.qml
+FallingDigits    1.0 components/media/FallingDigits.qml
 
 Bar              1.0 bar/Bar.qml
 Deck             1.0 deck/Deck.qml

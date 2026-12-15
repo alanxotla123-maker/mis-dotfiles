@@ -15,6 +15,7 @@ import Quickshell.Widgets
 import "../../../theme"
 import "../../../services"
 import "../../../components"
+import "../../../components/media"
 
 Card {
     id: root
@@ -31,8 +32,19 @@ Card {
         color: Theme.textMuted
     }
 
+    MediaThemeOverlay {
+        anchors.fill: parent
+        anchors.margins: -root.padding
+        z: 0
+        ambientOnly: true
+        cornerRadius: root.radius
+        washOpacity: 0.16
+        backdropOpacity: 0.40
+    }
+
     ColumnLayout {
         anchors.fill: parent
+        z: 1
         visible: MediaService.available
         spacing: 11
 
@@ -40,32 +52,13 @@ Card {
             Layout.fillWidth: true
             spacing: 12
 
-            ClippingRectangle {
+            VinylDisc {
                 Layout.preferredWidth: 58
                 Layout.preferredHeight: 58
-                radius: width * Theme.pictureCorner
-                // None behind a picture: a player may send its logo on transparency.
-                color: art.visible ? "transparent" : Theme.surfaceHoverIn(QsWindow.window)
-
-                Image {
-                    id: art
-                    anchors.fill: parent
-                    source: MediaService.artUrl
-                    visible: source != "" && status === Image.Ready
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    sourceSize.width: 116
-                    sourceSize.height: 116
-                }
-
-                Text {
-                    anchors.centerIn: parent
-                    visible: !art.visible
-                    text: "󰎇"
-                    font.family: Theme.fontMono
-                    font.pixelSize: 22
-                    color: Theme.accent
-                }
+                artUrl: MediaThemeService.resolvedArtUrl
+                fallbackArtUrl: MediaService.artUrl
+                spinning: MediaService.playing
+                accentColor: MediaThemeService.accentColor
             }
 
             ColumnLayout {
@@ -73,16 +66,20 @@ Card {
                 Layout.alignment: Qt.AlignVCenter
                 spacing: 2
 
-                Text {
+                GlitchTitle {
                     Layout.fillWidth: true
                     text: MediaService.title
-                    elide: Text.ElideRight
                     maximumLineCount: 2
                     wrapMode: Text.Wrap
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontSizeRegular
-                    font.weight: Font.DemiBold
+                    fontFamily: Theme.fontFamily
+                    pixelSize: Theme.fontSizeRegular
+                    fontWeight: Font.DemiBold
                     color: Theme.text
+                    glitchEnabled: MediaThemeService.isSpiderVerse
+                    glitchActive: cardBurst.glitchActive
+                    glitchX: cardBurst.glitchX
+                    glitchColorA: cardBurst.glitchColorA
+                    glitchColorB: cardBurst.glitchColorB
                 }
 
                 Text {
@@ -110,7 +107,7 @@ Card {
                 width: parent.width * MediaService.progress
                 height: parent.height
                 radius: parent.radius
-                color: Theme.accent
+                color: MediaThemeService.accentColor
 
                 Behavior on width {
                     NumberAnimation { duration: 900; easing.type: Easing.Linear }
@@ -164,6 +161,15 @@ Card {
                 color: Theme.textMuted
             }
         }
+    }
+
+    MediaThemeOverlay {
+        id: cardBurst
+        anchors.fill: parent
+        anchors.margins: -root.padding
+        z: 2
+        burstOnly: true
+        cornerRadius: root.radius
     }
 
     function clock(seconds: real): string {

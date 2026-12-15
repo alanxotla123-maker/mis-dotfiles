@@ -16,6 +16,7 @@ import Quickshell.Widgets
 import "../../theme"
 import "../../services"
 import "../../components"
+import "../../components/media"
 
 // The glance is always one face: a square at the near end, what it is beside
 // it with its controls, and the time large at the far end with the day and
@@ -35,8 +36,14 @@ Item {
         precision: SystemClock.Minutes
     }
 
-    Component.onCompleted: LyricsService.subscribe()
-    Component.onDestruction: LyricsService.release()
+    Component.onCompleted: {
+        LyricsService.subscribe()
+        CavaService.subscribe()
+    }
+    Component.onDestruction: {
+        LyricsService.release()
+        CavaService.release()
+    }
 
     readonly property string face: ModuleService.glanceFace
     readonly property var locale: Qt.locale(SettingsService.language)
@@ -117,10 +124,27 @@ Item {
         return ""
     }
 
+    // ── THEME AMBIENT ───────────────────────────────────────────────────────
+
+    MediaThemeOverlay {
+        anchors.fill: parent
+        anchors.topMargin: SettingsService.notched ? -Theme.barTopMargin / 2 : 0
+        anchors.bottomMargin: SettingsService.notched ? -Theme.barTopMargin / 2 : 0
+        z: 0
+        active: root.face === "media" && MediaService.available
+        ambientOnly: true
+        frameEnabled: false
+        flatTop: SettingsService.notched
+        cornerRadius: Math.min(height / 2, Theme.radiusLarge + 4)
+        washOpacity: 0.28
+        backdropOpacity: 0.44
+    }
+
     // ── FACE ────────────────────────────────────────────────────────────────
 
     Item {
         id: slot
+        z: 1
 
         x: root.margin
         y: root.margin
@@ -135,32 +159,15 @@ Item {
             onClicked: root.press(root.face)
         }
 
-        // Drawn once loaded: a parent hidden on its own `visible` would never
-        // show the picture that decides it.
-        readonly property bool cover: MediaService.artUrl !== "" && art.status === Image.Ready
-
-        ClippingRectangle {
+        VinylDisc {
             anchors.fill: parent
-            visible: root.face === "media" && slot.cover
-            radius: width * Theme.pictureCorner
-            color: "transparent"
-
-            Image {
-                id: art
-
-                anchors.fill: parent
-                source: MediaService.artUrl
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                sourceSize.width: 288
-                sourceSize.height: 288
-            }
-        }
-
-        Glyph {
-            visible: root.face === "media" && !slot.cover
-            text: "󰎇"
-            font.pixelSize: Math.round(slot.width * 0.78)
+            visible: root.face === "media"
+            showHousing: true
+            housingRadius: width * Theme.pictureCorner
+            artUrl: MediaThemeService.resolvedArtUrl
+            fallbackArtUrl: MediaService.artUrl
+            spinning: MediaService.playing
+            accentColor: MediaThemeService.accentColor
         }
 
         RingIndicator {
@@ -229,6 +236,7 @@ Item {
     }
 
     Column {
+        z: 1
         anchors.left: slot.right
         anchors.leftMargin: 16
         anchors.right: time.left
@@ -237,14 +245,18 @@ Item {
         visible: root.face !== "clock"
         spacing: 4
 
-        Text {
+        GlitchTitle {
             width: parent.width
             text: root.title(root.face)
-            elide: Text.ElideRight
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSizeMedium
-            font.weight: Font.Bold
+            fontFamily: Theme.fontFamily
+            pixelSize: Theme.fontSizeMedium
+            fontWeight: Font.Bold
             color: Theme.text
+            glitchEnabled: root.face === "media" && MediaThemeService.isSpiderVerse
+            glitchActive: summaryBurst.glitchActive
+            glitchX: summaryBurst.glitchX
+            glitchColorA: summaryBurst.glitchColorA
+            glitchColorB: summaryBurst.glitchColorB
         }
 
         // Under the music's title, the line being sung once there is one.
@@ -311,6 +323,17 @@ Item {
                 size: 17
                 live: MediaService.canNext
                 onPressed: MediaService.next()
+            }
+
+            Spectrum {
+                visible: root.face === "media"
+                anchors.verticalCenter: parent.verticalCenter
+                height: 16
+                barWidth: 3
+                minimum: 2
+                active: MediaService.playing
+                barColor: MediaThemeService.accentColor
+                gradientColors: MediaThemeService.palette
             }
 
             Control {
@@ -656,5 +679,18 @@ Item {
             cursorShape: Qt.PointingHandCursor
             onClicked: control.pressed()
         }
+    }
+
+    MediaThemeOverlay {
+        id: summaryBurst
+        anchors.fill: parent
+        anchors.topMargin: SettingsService.notched ? -Theme.barTopMargin / 2 : 0
+        anchors.bottomMargin: SettingsService.notched ? -Theme.barTopMargin / 2 : 0
+        z: 3
+        active: root.face === "media" && MediaService.available
+        burstOnly: true
+        frameEnabled: false
+        flatTop: SettingsService.notched
+        cornerRadius: Math.min(height / 2, Theme.radiusLarge + 4)
     }
 }

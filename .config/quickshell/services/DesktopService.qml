@@ -89,6 +89,14 @@ Singleton {
     function themeOf(widget: var): string {
         if (widget && widget.id === "lyrics")
             return "lyrics"
+        if (widget && widget.id === "doomsday")
+            return "doomsday"
+        if (widget && (widget.id === "nsqk" || widget.id === "nsqk_qro"))
+            return "nsqk"
+        if (widget && widget.id === "spiderverse")
+            return "spiderverse"
+        if (widget && widget.id === "album")
+            return "album"
         const own = widget ? widget.theme : ""
         return own && root.themes.some(theme => theme.id === own)
             ? own : SettingsService.desktopTheme
@@ -137,6 +145,19 @@ Singleton {
         lyrics: {
             lyrics: ["2x2", "4x2", "8x2", "4x4"]
         },
+        doomsday: {
+            doomsday: ["4x2", "8x2", "4x4"]
+        },
+        nsqk: {
+            nsqk: ["4x2", "8x2", "4x4"],
+            nsqk_qro: ["4x2", "8x2", "4x4"]
+        },
+        spiderverse: {
+            spiderverse: ["4x2", "8x2", "4x4"]
+        },
+        album: {
+            album: ["2x2", "4x2", "4x4", "8x2"]
+        },
         sticker: {
             media: ["2x2", "4x2", "4x4"],           timer: ["2x2", "4x2"],
             claude: ["2x2", "4x2"],                 battery: ["2x2", "4x2"],
@@ -158,6 +179,14 @@ Singleton {
     function familiesFor(id: string, theme = ""): var {
         if (id === "lyrics")
             return root.faces.lyrics.lyrics
+        if (id === "doomsday")
+            return root.faces.doomsday.doomsday
+        if (id === "nsqk" || id === "nsqk_qro")
+            return root.faces.nsqk.nsqk
+        if (id === "spiderverse")
+            return root.faces.spiderverse.spiderverse
+        if (id === "album")
+            return root.faces.album.album
         const table = root.faces[theme !== "" ? theme : SettingsService.desktopTheme]
             ?? root.faces.modern
         return table[id] ?? ["4x2"]
@@ -1265,7 +1294,8 @@ Singleton {
     // its bars and a sticker is cut out of nothing: no capsule.
     function bare(widget: var): bool {
         return !!widget && (widget.id === "notes" || widget.id === "photo" || widget.id === "spectrum"
-            || root.themeOf(widget) === "sticker")
+            || widget.id === "doomsday" || widget.id === "nsqk" || widget.id === "nsqk_qro"
+            || widget.id === "spiderverse" || widget.id === "album" || root.themeOf(widget) === "sticker")
     }
 
     function opacityOf(widget: var): int {

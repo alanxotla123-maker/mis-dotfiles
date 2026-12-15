@@ -13,6 +13,7 @@ import Quickshell
 import "../theme"
 import "../services"
 import "../components"
+import "../components/media"
 
 // The bar's island, where the bar has it and at its resting size, holding a
 // padlock. While the camera looks it grows under it with the ring round the
@@ -111,6 +112,17 @@ Item {
         Behavior on radius {
             NumberAnimation { duration: Theme.durationMorph; easing.type: Theme.easing }
         }
+
+        MediaThemeOverlay {
+            anchors.fill: parent
+            active: MediaService.playing && !root.open
+            ambientOnly: true
+            frameEnabled: false
+            flatTop: root.attached
+            cornerRadius: body.radius
+            washOpacity: 0.24
+            backdropOpacity: 0.42
+        }
     }
 
     // ── CONTENT ─────────────────────────────────────────────────────────────
@@ -187,5 +199,16 @@ Item {
                 color: Theme.textMuted
             }
         }
+    }
+
+    MediaThemeOverlay {
+        anchors.fill: parent
+        active: MediaService.playing && !root.open
+        burstOnly: true
+        frameEnabled: false
+        flatTop: root.attached
+        cornerRadius: body.radius
+        glitchChance: 0.34
+        burstIntensity: 0.90
     }
 }

@@ -14,6 +14,7 @@ import Quickshell.Widgets
 import "../../theme"
 import "../../services"
 import "../../components"
+import "../../components/media"
 import "../modules"
 
 // The island at rest: the clock in the middle, with a recording, countdown or
@@ -28,6 +29,7 @@ Item {
 
     readonly property var activities: ModuleService.activities
     readonly property bool split: root.activities.length === 1
+    readonly property bool mediaActive: root.activities.indexOf("media") >= 0 && MediaService.playing
 
     // A side under the pointer holds the glance off, so a click on the dot
     // never lands on a summary that opened under it.
@@ -37,7 +39,22 @@ Item {
     // the middle of the rest.
     readonly property int spare: ModuleService.overflow > 0 ? ModuleService.overflowWidth : 0
 
+    MediaThemeOverlay {
+        anchors.fill: parent
+        anchors.topMargin: SettingsService.notched ? -Theme.barTopMargin / 2 : 0
+        anchors.bottomMargin: SettingsService.notched ? -Theme.barTopMargin / 2 : 0
+        z: 0
+        active: root.mediaActive
+        ambientOnly: true
+        frameEnabled: false
+        flatTop: SettingsService.notched
+        cornerRadius: Math.min(height / 2, Theme.radiusLarge + 4)
+        washOpacity: 0.24
+        backdropOpacity: 0.44
+    }
+
     ClockModule {
+        z: 1
         anchors.centerIn: parent
         anchors.horizontalCenterOffset: -root.spare / 2
         width: root.activities.length > 0 ? ModuleService.clockCore : parent.width
@@ -46,6 +63,7 @@ Item {
 
     Segment {
         id: leading
+        z: 1
 
         anchors.left: parent.left
         width: ModuleService.activitySide
@@ -57,6 +75,7 @@ Item {
 
     Segment {
         id: trailing
+        z: 1
 
         anchors.right: parent.right
         anchors.rightMargin: root.spare
@@ -65,6 +84,20 @@ Item {
         visible: root.activities.length > 0
         activityId: root.split ? (root.activities[0] ?? "") : (root.activities[1] ?? "")
         part: root.split ? "figure" : "both"
+    }
+
+    MediaThemeOverlay {
+        anchors.fill: parent
+        anchors.topMargin: SettingsService.notched ? -Theme.barTopMargin / 2 : 0
+        anchors.bottomMargin: SettingsService.notched ? -Theme.barTopMargin / 2 : 0
+        z: 5
+        active: root.mediaActive
+        burstOnly: true
+        frameEnabled: false
+        flatTop: SettingsService.notched
+        cornerRadius: Math.min(height / 2, Theme.radiusLarge + 4)
+        glitchChance: 0.36
+        burstIntensity: 0.95
     }
 
     // How many more are running than fit; the glance lists them.
@@ -287,7 +320,7 @@ Item {
                 Image {
                     id: art
                     anchors.fill: parent
-                    source: MediaService.artUrl
+                    source: MediaThemeService.resolvedArtUrl
                     visible: source != "" && status === Image.Ready
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
@@ -314,7 +347,8 @@ Item {
                 barWidth: 2
                 minimum: 2
                 active: MediaService.playing
-                barColor: Theme.indicator
+                barColor: MediaThemeService.accentColor
+                gradientColors: MediaThemeService.palette
 
                 Component.onCompleted: CavaService.subscribe()
                 Component.onDestruction: CavaService.release()

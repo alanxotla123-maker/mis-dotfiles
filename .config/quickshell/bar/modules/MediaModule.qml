@@ -15,6 +15,7 @@ import Quickshell.Widgets
 import "../../theme"
 import "../../services"
 import "../../components"
+import "../../components/media"
 
 // The chip announces playback: artwork and a spectrum. The detail is the
 // player: artwork, title, artist, progress and transport.
@@ -76,10 +77,7 @@ Item {
                     thickness: 2.5
                     progress: MediaService.playing ? CavaService.level : 0
                     trackColor: Theme.indicatorDim
-                    // White: loudness has no level worth colouring, unlike
-                    // charge or a countdown.
-                    fillColor: Theme.indicator
-                    // Short enough to track the audio.
+                    fillColor: MediaThemeService.accentColor
                     sweepDuration: 90
                 }
 
@@ -96,12 +94,20 @@ Item {
                     Image {
                         id: chipArt
                         anchors.fill: parent
-                        source: MediaService.artUrl
+                        source: MediaThemeService.resolvedArtUrl
                         visible: source != "" && status === Image.Ready
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
                         sourceSize.width: 44
                         sourceSize.height: 44
+
+                        NumberAnimation on rotation {
+                            running: MediaService.playing && chipArt.visible
+                            loops: Animation.Infinite
+                            from: 0
+                            to: 360
+                            duration: 5000
+                        }
                     }
 
                     Text {
@@ -124,172 +130,166 @@ Item {
     Component {
         id: detail
 
-        ModuleCard {
-            // Opened, the player asks for the lyrics, and opens out round
-            // them once they come (`DetailFace`).
-            Component.onCompleted: LyricsService.subscribe()
-            Component.onDestruction: LyricsService.release()
+        Item {
+            id: detailWrap
+            implicitWidth: card.implicitWidth
+            implicitHeight: card.implicitHeight
 
-            title: MediaService.title !== "" ? MediaService.title : MediaService.identity
-            subtitle: MediaService.artist !== "" ? MediaService.artist : MediaService.identity
-
-            // ClippingRectangle, because `clip` is rectangular and would
-            // square the artwork's corners.
-            mark: ClippingRectangle {
+            MediaThemeOverlay {
                 anchors.fill: parent
-                radius: width * Theme.pictureCorner
-                // None behind a picture: a player may send its logo on transparency.
-                color: art.visible ? "transparent" : Theme.surfaceHoverIn(QsWindow.window)
+                z: 0
+                ambientOnly: true
+                cornerRadius: Theme.radiusLarge
+            }
 
-                Image {
-                    id: art
+            ModuleCard {
+                id: card
+                z: 1
+
+                Component.onCompleted: LyricsService.subscribe()
+                Component.onDestruction: LyricsService.release()
+
+                title: MediaService.title !== "" ? MediaService.title : MediaService.identity
+                subtitle: MediaService.artist !== "" ? MediaService.artist : MediaService.identity
+
+                mark: VinylDisc {
                     anchors.fill: parent
-                    source: MediaService.artUrl
-                    visible: source != "" && status === Image.Ready
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    sourceSize.width: 2 * Theme.cardMark
-                    sourceSize.height: 2 * Theme.cardMark
+                    artUrl: MediaThemeService.resolvedArtUrl
+                    fallbackArtUrl: MediaService.artUrl
+                    spinning: MediaService.playing
+                    accentColor: MediaThemeService.accentColor
                 }
 
-                Text {
-                    anchors.centerIn: parent
-                    visible: !art.visible
-                    text: "󰎇"
-                    font.family: Theme.fontMono
-                    font.pixelSize: 20
-                    color: Theme.indicator
+                Item {
+                    id: seek
+
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: Theme.cardRow
+                    visible: MediaService.seekable
+
+                    readonly property real trackLeft: elapsedLabel.width + 10
+                    readonly property real trackRight: seek.width - lengthLabel.width - 10
+                    readonly property real trackWidth: Math.max(1, seek.trackRight - seek.trackLeft)
+
+                    Text {
+                        id: elapsedLabel
+                        anchors.left: parent.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.clock(MediaService.position)
+                        font.family: Theme.fontMono
+                        font.pixelSize: Theme.fontSizeLabel
+                        color: Theme.textMuted
+                    }
+
+                    UsageBar {
+                        id: track
+                        x: seek.trackLeft
+                        width: seek.trackWidth
+                        anchors.verticalCenter: parent.verticalCenter
+                        implicitHeight: seekMouse.containsMouse ? 6 : 4
+                        progress: MediaService.progress
+                        fillColor: MediaThemeService.accentColor
+
+                        Behavior on implicitHeight {
+                            NumberAnimation { duration: Theme.durationFast; easing.type: Theme.easing }
+                        }
+                    }
+
+                    Rectangle {
+                        width: 10
+                        height: 10
+                        radius: 5
+                        color: MediaThemeService.accentColor
+                        visible: MediaService.canSeek && seekMouse.containsMouse
+                        x: track.x + track.width * Math.max(0, Math.min(1, MediaService.progress)) - width / 2
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+
+                    Text {
+                        id: lengthLabel
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.clock(MediaService.length)
+                        font.family: Theme.fontMono
+                        font.pixelSize: Theme.fontSizeLabel
+                        color: Theme.textMuted
+                    }
+
+                    MouseArea {
+                        id: seekMouse
+
+                        x: seek.trackLeft
+                        width: seek.trackWidth
+                        height: parent.height
+                        hoverEnabled: true
+                        enabled: MediaService.canSeek
+                        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        onPressed: event => MediaService.seek(event.x / seek.trackWidth)
+                        onPositionChanged: event => {
+                            if (pressed)
+                                MediaService.seek(event.x / seek.trackWidth)
+                        }
+                    }
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 34
+
+                    Row {
+                        anchors.centerIn: parent
+                        spacing: 10
+
+                        IconButton {
+                            icon: "󰒮"
+                            iconSize: 17
+                            implicitWidth: 34
+                            implicitHeight: 34
+                            radius: 17
+                            enabled: MediaService.canPrevious
+                            opacity: enabled ? 1 : 0.3
+                            onClicked: MediaService.previous()
+                        }
+
+                        IconButton {
+                            icon: MediaService.playing ? "󰏤" : "󰐊"
+                            iconSize: 22
+                            implicitWidth: 34
+                            implicitHeight: 34
+                            radius: 17
+                            onClicked: MediaService.toggle()
+                        }
+
+                        IconButton {
+                            icon: "󰒭"
+                            iconSize: 17
+                            implicitWidth: 34
+                            implicitHeight: 34
+                            radius: 17
+                            enabled: MediaService.canNext
+                            opacity: enabled ? 1 : 0.3
+                            onClicked: MediaService.next()
+                        }
+                    }
+
+                    Spectrum {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        height: 18
+                        barWidth: 3
+                        minimum: 2
+                        active: MediaService.playing
+                        barColor: MediaThemeService.accentColor
+                        gradientColors: MediaThemeService.palette
+                    }
                 }
             }
 
-            // ── PROGRESS ────────────────────────────────────────────────────
-
-            // The whole strip is the hit area; the handle appears on hover.
-            Item {
-                id: seek
-
-                Layout.fillWidth: true
-                Layout.preferredHeight: Theme.cardRow
-                visible: MediaService.seekable
-
-                readonly property real trackLeft: elapsedLabel.width + 10
-                readonly property real trackRight: seek.width - lengthLabel.width - 10
-                readonly property real trackWidth: Math.max(1, seek.trackRight - seek.trackLeft)
-
-                Text {
-                    id: elapsedLabel
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: root.clock(MediaService.position)
-                    font.family: Theme.fontMono
-                    font.pixelSize: Theme.fontSizeLabel
-                    color: Theme.textMuted
-                }
-
-                UsageBar {
-                    id: track
-                    x: seek.trackLeft
-                    width: seek.trackWidth
-                    anchors.verticalCenter: parent.verticalCenter
-                    implicitHeight: seekMouse.containsMouse ? 6 : 4
-                    progress: MediaService.progress
-                    fillColor: Theme.indicator
-
-                    Behavior on implicitHeight {
-                        NumberAnimation { duration: Theme.durationFast; easing.type: Theme.easing }
-                    }
-                }
-
-                Rectangle {
-                    width: 10
-                    height: 10
-                    radius: 5
-                    color: Theme.indicator
-                    visible: MediaService.canSeek && seekMouse.containsMouse
-                    x: track.x + track.width * Math.max(0, Math.min(1, MediaService.progress)) - width / 2
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-
-                Text {
-                    id: lengthLabel
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: root.clock(MediaService.length)
-                    font.family: Theme.fontMono
-                    font.pixelSize: Theme.fontSizeLabel
-                    color: Theme.textMuted
-                }
-
-                MouseArea {
-                    id: seekMouse
-
-                    x: seek.trackLeft
-                    width: seek.trackWidth
-                    height: parent.height
-                    hoverEnabled: true
-                    enabled: MediaService.canSeek
-                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    onPressed: event => MediaService.seek(event.x / seek.trackWidth)
-                    onPositionChanged: event => {
-                        if (pressed)
-                            MediaService.seek(event.x / seek.trackWidth)
-                    }
-                }
-            }
-
-            // ── TRANSPORT ───────────────────────────────────────────────────
-
-            // Centred with anchors: spacers only centre when both sides are
-            // equally wide. The spectrum sits on the right, out of their way.
-            Item {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 34
-
-                Row {
-                    anchors.centerIn: parent
-                    spacing: 10
-
-                    IconButton {
-                        icon: "󰒮"
-                        iconSize: 17
-                        implicitWidth: 34
-                        implicitHeight: 34
-                        radius: 17
-                        enabled: MediaService.canPrevious
-                        opacity: enabled ? 1 : 0.3
-                        onClicked: MediaService.previous()
-                    }
-
-                    IconButton {
-                        icon: MediaService.playing ? "󰏤" : "󰐊"
-                        iconSize: 22
-                        implicitWidth: 34
-                        implicitHeight: 34
-                        radius: 17
-                        onClicked: MediaService.toggle()
-                    }
-
-                    IconButton {
-                        icon: "󰒭"
-                        iconSize: 17
-                        implicitWidth: 34
-                        implicitHeight: 34
-                        radius: 17
-                        enabled: MediaService.canNext
-                        opacity: enabled ? 1 : 0.3
-                        onClicked: MediaService.next()
-                    }
-                }
-
-                Spectrum {
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    height: 18
-                    barWidth: 3
-                    minimum: 2
-                    active: MediaService.playing
-                    barColor: Theme.indicator
-                }
+            MediaThemeOverlay {
+                anchors.fill: parent
+                z: 2
+                burstOnly: true
+                cornerRadius: Theme.radiusLarge
             }
         }
     }

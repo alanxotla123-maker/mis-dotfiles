@@ -42,6 +42,16 @@ Item {
         sourceComponent: {
             if (root.moduleId === "lyrics")
                 return lyrics
+            if (root.moduleId === "doomsday")
+                return doomsday
+            if (root.moduleId === "nsqk")
+                return nsqk
+            if (root.moduleId === "nsqk_qro")
+                return nsqkQro
+            if (root.moduleId === "spiderverse")
+                return spiderverse
+            if (root.moduleId === "album")
+                return album
             if (root.analogue)
                 return analogue
             if (root.sticker)
@@ -59,6 +69,43 @@ Item {
     Component {
         id: lyrics
         LyricsFace { family: root.family; ink: root.ink }
+    }
+
+    Component {
+        id: doomsday
+        DoomsdayFace { family: root.family; ink: root.ink }
+    }
+
+    Component {
+        id: nsqk
+        NsqkFace {
+            family: root.family
+            ink: root.ink
+            targetDate: new Date(2027, 0, 23, 21, 0, 0)
+            venueLabel: "ESTADIO GNP"
+            tickerText: "ESTADIO GNP SEGUROS · 23 ENE 2027 · ¿ESTAS PONIENDO ATENCION?               "
+        }
+    }
+
+    Component {
+        id: nsqkQro
+        NsqkFace {
+            family: root.family
+            ink: root.ink
+            targetDate: new Date(2027, 1, 27, 20, 0, 0)
+            venueLabel: "QUERETARO"
+            tickerText: "QUERETARO · AUDITORIO JOSEFA ORTIZ · 27 FEB 2027 · ¿ESTAS PONIENDO ATENCION?               "
+        }
+    }
+
+    Component {
+        id: spiderverse
+        SpiderVerseFace { family: root.family; ink: root.ink }
+    }
+
+    Component {
+        id: album
+        AlbumFace { family: root.family; ink: root.ink }
     }
 
     Component {

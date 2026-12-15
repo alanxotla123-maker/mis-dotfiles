@@ -13,6 +13,7 @@ import QtQuick.Effects
 import "../theme"
 import "../services"
 import "../bar/widgets"
+import "../components/media"
 
 // One screen of the lock: the desktop blurred behind, the island where the
 // bar has it, the clock, and the battery in its corner; while music plays,
@@ -176,6 +177,18 @@ Item {
         anchors.fill: parent
         color: Theme.scrim
         opacity: 0.18 * root.held
+    }
+
+    MediaThemeOverlay {
+        anchors.fill: parent
+        active: root.music && MediaThemeService.hasSpecialTheme && root.held > 0.01
+        frameEnabled: false
+        cornerRadius: 0
+        washOpacity: 0.18
+        backdropOpacity: 0.24
+        glitchChance: 0.30
+        burstIntensity: 0.90
+        opacity: root.musical * root.held
     }
 
     // ── STATUS ──────────────────────────────────────────────────────────────

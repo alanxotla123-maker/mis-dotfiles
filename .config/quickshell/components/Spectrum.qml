@@ -22,6 +22,7 @@ Item {
     property bool active: true
 
     property color barColor: Theme.accent
+    property var gradientColors: []
     property real barWidth: 3
     property real minimum: 3
 
@@ -60,7 +61,20 @@ Item {
                     : root.minimum
                 Layout.alignment: Qt.AlignVCenter
                 radius: width / 2
-                color: root.barColor
+                color: {
+                    if (root.gradientColors.length >= 3) {
+                        const center = (root.barCount - 1) / 2
+                        const dist = center > 0 ? Math.abs(index - center) / center : 0
+                        if (dist < 0.35)
+                            return root.gradientColors[0]
+                        if (dist < 0.72)
+                            return root.gradientColors[1]
+                        return root.gradientColors[2]
+                    }
+                    return root.barColor
+                }
+
+                Behavior on color { ColorAnimation { duration: 420 } }
 
                 // Short enough to follow the beat, long enough to hide a
                 // dropped cava frame.

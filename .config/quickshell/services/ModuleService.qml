@@ -63,6 +63,11 @@ Singleton {
         { id: "photo",         name: "Photo",         bar: false, width: 356, height: 150 },
         { id: "spectrum",      name: "Spectrum",      bar: false, width: 0,   height: 0 },
         { id: "lyrics",        name: "Lyrics",        bar: false, width: 0,   height: 0 },
+        { id: "doomsday",      name: "Doomsday",      bar: false, width: 0,   height: 0 },
+        { id: "nsqk",          name: "NSQK GNP",      bar: false, width: 0,   height: 0 },
+        { id: "nsqk_qro",      name: "NSQK QRO",      bar: false, width: 0,   height: 0 },
+        { id: "spiderverse",   name: "Spider-Verse",  bar: false, width: 0,   height: 0 },
+        { id: "album",         name: "Album",         bar: false, width: 0,   height: 0 },
         { id: "clock",         name: "Clock",         bar: false,
           width: SettingsService.clockShowsDate ? 240 : 150, height: Theme.capsuleHeight }
     ]
@@ -220,6 +225,15 @@ Singleton {
             return "󰎇"
         case "lyrics":
             return "󰍰"
+        case "doomsday":
+            return "󱎫"
+        case "nsqk":
+        case "nsqk_qro":
+            return "󰟴"
+        case "spiderverse":
+            return "󰛐"
+        case "album":
+            return "󰋩"
         case "timer":
             return "󰔛"
         case "stats":
@@ -623,6 +637,15 @@ Singleton {
             return true
         case "lyrics":
             // With nothing playing it says so, as the player does.
+            return true
+        case "doomsday":
+            return true
+        case "nsqk":
+        case "nsqk_qro":
+            return true
+        case "spiderverse":
+            return true
+        case "album":
             return true
         }
         return false

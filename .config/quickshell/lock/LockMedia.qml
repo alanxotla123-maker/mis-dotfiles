@@ -16,6 +16,7 @@ import Quickshell.Widgets
 import "../theme"
 import "../services"
 import "../components"
+import "../components/media"
 
 // The player as the lock draws it: the cover large with the track, the
 // progress and the transport under it, and — when the lyrics are asked for
@@ -77,31 +78,26 @@ Item {
         width: root.coverSize
         spacing: 12
 
-        ClippingRectangle {
+        Item {
             width: root.coverSize
             height: width
-            radius: width * Theme.pictureCorner * 0.5
-            color: art.status === Image.Ready ? "transparent" : Theme.island
 
-            Image {
-                id: art
-
+            VinylDisc {
                 anchors.fill: parent
-                source: MediaService.artUrl
-                visible: status === Image.Ready
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                sourceSize.width: 2 * root.coverSize
-                sourceSize.height: 2 * root.coverSize
+                showHousing: true
+                housingRadius: width * Theme.pictureCorner * 0.5
+                artUrl: MediaThemeService.resolvedArtUrl
+                fallbackArtUrl: MediaService.artUrl
+                spinning: MediaService.playing
+                accentColor: MediaThemeService.accentColor
             }
 
-            Text {
-                anchors.centerIn: parent
-                visible: art.status !== Image.Ready
-                text: "󰎇"
-                font.family: Theme.fontMono
-                font.pixelSize: Math.round(root.coverSize * 0.5)
-                color: Theme.text
+            MediaThemeOverlay {
+                id: lockFx
+                anchors.fill: parent
+                cornerRadius: width * Theme.pictureCorner * 0.5
+                washOpacity: 0.14
+                backdropOpacity: 0.42
             }
         }
 
@@ -109,15 +105,19 @@ Item {
             width: parent.width
             spacing: 2
 
-            Text {
+            GlitchTitle {
                 width: parent.width
                 text: MediaService.title || MediaService.identity
-                elide: Text.ElideRight
                 horizontalAlignment: root.lined ? Text.AlignLeft : Text.AlignHCenter
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeLarge + 1
-                font.weight: Font.Bold
+                fontFamily: Theme.fontFamily
+                pixelSize: Theme.fontSizeLarge + 1
+                fontWeight: Font.Bold
                 color: Theme.text
+                glitchEnabled: MediaThemeService.isSpiderVerse
+                glitchActive: lockFx.glitchActive
+                glitchX: lockFx.glitchX
+                glitchColorA: lockFx.glitchColorA
+                glitchColorB: lockFx.glitchColorB
             }
 
             Text {
@@ -143,7 +143,7 @@ Item {
                 anchors.top: parent.top
                 implicitHeight: 4
                 progress: MediaService.progress
-                fillColor: Theme.text
+                fillColor: MediaThemeService.accentColor
                 trackColor: Qt.rgba(1, 1, 1, 0.25)
             }
 
@@ -276,7 +276,7 @@ Item {
                 font.family: Theme.fontDisplay
                 font.pixelSize: 26
                 font.weight: Font.Bold
-                color: Theme.text
+                color: verse.away === 0 && MediaThemeService.hasSpecialTheme ? MediaThemeService.accentColor : Theme.text
                 opacity: verse.away === 0 ? 1 : Math.max(0.18, 0.45 - 0.09 * (verse.away - 1))
 
                 Behavior on opacity {

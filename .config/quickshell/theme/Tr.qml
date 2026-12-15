@@ -39,6 +39,8 @@ QtObject {
     readonly property var tables: ({
         es: {
             // ── SHARED ──────────────────────────────────────────────────────
+            "Paired devices": "Dispositivos vinculados",
+            "Available devices": "Dispositivos disponibles",
             "Search settings": "Buscar ajustes",
             "Reset": "Restablecer",
             "Open": "Abrir",

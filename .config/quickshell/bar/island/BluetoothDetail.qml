@@ -133,84 +133,149 @@ ColumnLayout {
         }
         boundsBehavior: Flickable.StopAtBounds
 
-        delegate: Rectangle {
+        delegate: Column {
             id: entry
 
             required property var modelData
+            required property int index
+
+            readonly property bool isSaved: entry.modelData.paired || entry.modelData.connected
+            readonly property bool showSavedHeader: entry.isSaved && entry.index === 0
+            readonly property bool showAvailableHeader: !entry.isSaved && (entry.index === 0 || (root.listed[entry.index - 1] && (root.listed[entry.index - 1].paired || root.listed[entry.index - 1].connected)))
 
             width: ListView.view.width
-            height: 48
-            radius: Theme.radiusMedium
-            color: entry.modelData.connected || entryMouse.containsMouse
-                ? Theme.surfaceHoverIn(QsWindow.window) : Theme.surfaceIn(QsWindow.window)
-            border.color: entry.modelData.connected ? Theme.accent : Theme.borderIn(QsWindow.window)
-            border.width: 1
+            spacing: 4
 
-            Behavior on color { ColorAnimation { duration: Theme.durationFast } }
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 10
-                anchors.rightMargin: 12
-                spacing: 10
+            Item {
+                width: parent.width
+                height: 24
+                visible: entry.showSavedHeader
 
                 Text {
-                    text: BluetoothService.deviceIcon(entry.modelData)
-                    font.family: Theme.fontMono
-                    font.pixelSize: 15
-                    color: entry.modelData.connected ? Theme.accent : Theme.textMuted
-                }
-
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 0
-
-                    Text {
-                        Layout.fillWidth: true
-                        // The address rather than BlueZ's Alias, which for a
-                        // device with no name is the address with dashes.
-                        text: BluetoothService.isNamed(entry.modelData)
-                            ? entry.modelData.name : entry.modelData.address
-                        elide: Text.ElideRight
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Theme.fontSizeSmall
-                        font.weight: entry.modelData.connected ? Font.DemiBold : Font.Normal
-                        color: entry.modelData.connected ? Theme.accent : Theme.text
-                    }
-
-                    Text {
-                        Layout.fillWidth: true
-                        text: {
-                            if (entry.modelData.pairing) return "Pairing…"
-                            const bits = []
-                            bits.push(entry.modelData.connected ? "Connected"
-                                : (entry.modelData.paired ? "Paired" : "Available"))
-                            if (entry.modelData.batteryAvailable)
-                                bits.push(`${Math.round(entry.modelData.battery * 100)}%`)
-                            return bits.join(" · ")
-                        }
-                        elide: Text.ElideRight
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 9
-                        color: Theme.textMuted
-                    }
-                }
-
-                Text {
-                    visible: entry.modelData.connected
-                    text: "󰄬"
-                    font.family: Theme.fontMono
-                    font.pixelSize: 13
-                    color: Theme.accent
+                    anchors.left: parent.left
+                    anchors.leftMargin: 2
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 4
+                    text: Tr.t("Paired devices")
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSizeLabel
+                    font.weight: Font.DemiBold
+                    font.capitalization: Font.AllUppercase
+                    color: Theme.textMuted
                 }
             }
 
-            MouseArea {
-                id: entryMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: BluetoothService.connectDevice(entry.modelData)
+            Column {
+                width: parent.width
+                spacing: 6
+                visible: entry.showAvailableHeader
+
+                Item {
+                    width: parent.width
+                    height: entry.index === 0 ? 0 : 12
+
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: parent.width
+                        height: 1
+                        color: Theme.borderIn(QsWindow.window)
+                        visible: entry.index > 0
+                    }
+                }
+
+                Item {
+                    width: parent.width
+                    height: 20
+
+                    Text {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 2
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: Tr.t("Available devices")
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSizeLabel
+                        font.weight: Font.DemiBold
+                        font.capitalization: Font.AllUppercase
+                        color: Theme.textMuted
+                    }
+                }
+            }
+
+            Rectangle {
+                width: parent.width
+                height: 48
+                radius: Theme.radiusMedium
+                color: entry.modelData.connected || entryMouse.containsMouse
+                    ? Theme.surfaceHoverIn(QsWindow.window) : Theme.surfaceIn(QsWindow.window)
+                border.color: entry.modelData.connected ? Theme.accent : Theme.borderIn(QsWindow.window)
+                border.width: 1
+
+                Behavior on color { ColorAnimation { duration: Theme.durationFast } }
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 12
+                    spacing: 10
+
+                    Text {
+                        text: BluetoothService.deviceIcon(entry.modelData)
+                        font.family: Theme.fontMono
+                        font.pixelSize: 15
+                        color: entry.modelData.connected ? Theme.accent : Theme.textMuted
+                    }
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 0
+
+                        Text {
+                            Layout.fillWidth: true
+                            // The address rather than BlueZ's Alias, which for a
+                            // device with no name is the address with dashes.
+                            text: BluetoothService.isNamed(entry.modelData)
+                                ? entry.modelData.name : entry.modelData.address
+                            elide: Text.ElideRight
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontSizeSmall
+                            font.weight: entry.modelData.connected ? Font.DemiBold : Font.Normal
+                            color: entry.modelData.connected ? Theme.accent : Theme.text
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: {
+                                if (entry.modelData.pairing) return "Pairing…"
+                                const bits = []
+                                bits.push(entry.modelData.connected ? "Connected"
+                                    : (entry.modelData.paired ? "Paired" : "Available"))
+                                if (entry.modelData.batteryAvailable)
+                                    bits.push(`${Math.round(entry.modelData.battery * 100)}%`)
+                                return bits.join(" · ")
+                            }
+                            elide: Text.ElideRight
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 9
+                            color: Theme.textMuted
+                        }
+                    }
+
+                    Text {
+                        visible: entry.modelData.connected
+                        text: "󰄬"
+                        font.family: Theme.fontMono
+                        font.pixelSize: 13
+                        color: Theme.accent
+                    }
+                }
+
+                MouseArea {
+                    id: entryMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: BluetoothService.connectDevice(entry.modelData)
+                }
             }
         }
     }
