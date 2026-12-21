@@ -1,5 +1,4 @@
 import QtQuick
-import Qt5Compat.GraphicalEffects
 import Quickshell
 import Quickshell.Widgets
 
@@ -196,17 +195,11 @@ Item {
             enabled: root.expanded
         }
 
-        Item {
+        ClippingRectangle {
             anchors.fill: parent
             visible: AlbumService.hasPhotos
-            layer.enabled: true
-            layer.effect: OpacityMask {
-                maskSource: Rectangle {
-                    width: previewCard.width
-                    height: previewCard.height
-                    radius: previewCard.radius
-                }
-            }
+            radius: previewCard.radius
+            color: "transparent"
 
             Image {
                 id: bigA

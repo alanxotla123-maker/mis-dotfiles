@@ -1,8 +1,12 @@
 import QtQuick
-import Qt5Compat.GraphicalEffects
+import Quickshell.Widgets
 
-Item {
+ClippingRectangle {
     id: fx
+    color: "transparent"
+    radius: fx.cornerRadius
+    topLeftRadius: fx.flatTop ? 0 : fx.cornerRadius
+    topRightRadius: fx.flatTop ? 0 : fx.cornerRadius
 
     property bool active: false
     property bool isLive: true
@@ -63,22 +67,7 @@ Item {
 
     opacity: fx.active ? 1.0 : 0.0
     visible: opacity > 0.001
-    clip: fx.cornerRadius <= 0
-    Behavior on opacity { NumberAnimation { duration: 360; easing.type: Easing.InOutQuad } }
-
-    layer.enabled: fx.cornerRadius > 0
-    layer.effect: OpacityMask {
-        maskSource: Item {
-            width: fx.width
-            height: fx.height
-            Rectangle {
-                anchors.fill: parent
-                radius: fx.cornerRadius
-                topLeftRadius: fx.flatTop ? 0 : fx.cornerRadius
-                topRightRadius: fx.flatTop ? 0 : fx.cornerRadius
-            }
-        }
-    }
+    Behavior on opacity { NumberAnimation { duration: 300; easing.type: Easing.InOutQuad } }
 
     function cssColor(c) {
         return "#" + ("0" + Math.round(c.r * 255).toString(16)).slice(-2)
@@ -183,34 +172,15 @@ Item {
         }
     }
 
-    Item {
+    Rectangle {
         anchors.fill: parent
         visible: fx.ambientEnabled && fx.glowsEnabled
-
-        RadialGradient {
-            anchors.fill: parent
-            horizontalOffset: -width * 0.46
-            verticalOffset: -height * 0.34
-            horizontalRadius: width * 1.05
-            verticalRadius: height * 1.15
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: Qt.rgba(fx.ambientB.r, fx.ambientB.g, fx.ambientB.b, 0.24) }
-                GradientStop { position: 0.55; color: Qt.rgba(fx.ambientB.r, fx.ambientB.g, fx.ambientB.b, 0.10) }
-                GradientStop { position: 1.0; color: "transparent" }
-            }
-        }
-
-        RadialGradient {
-            anchors.fill: parent
-            horizontalOffset: width * 0.46
-            verticalOffset: height * 0.34
-            horizontalRadius: width * 1.05
-            verticalRadius: height * 1.15
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: Qt.rgba(fx.ambientA.r, fx.ambientA.g, fx.ambientA.b, 0.22) }
-                GradientStop { position: 0.55; color: Qt.rgba(fx.ambientA.r, fx.ambientA.g, fx.ambientA.b, 0.09) }
-                GradientStop { position: 1.0; color: "transparent" }
-            }
+        opacity: 0.24
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0.0; color: fx.ambientB }
+            GradientStop { position: 0.5; color: "transparent" }
+            GradientStop { position: 1.0; color: fx.ambientA }
         }
     }
 

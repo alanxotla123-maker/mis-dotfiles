@@ -1,6 +1,6 @@
 import QtQuick
-import Qt5Compat.GraphicalEffects
 import Quickshell
+import Quickshell.Widgets
 
 import "../../../theme"
 import "../../../services"
@@ -52,17 +52,11 @@ Card {
         id: hoverArea
     }
 
-    Item {
+    ClippingRectangle {
         anchors.fill: parent
         visible: AlbumService.hasPhotos
-        layer.enabled: true
-        layer.effect: OpacityMask {
-            maskSource: Rectangle {
-                width: root.width
-                height: root.height
-                radius: root.radius
-            }
-        }
+        radius: root.radius
+        color: "transparent"
 
         Image {
             id: imgA

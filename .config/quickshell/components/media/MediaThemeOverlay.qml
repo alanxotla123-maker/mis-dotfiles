@@ -1,5 +1,4 @@
 import QtQuick
-import Qt5Compat.GraphicalEffects
 
 import "../../services"
 
@@ -12,187 +11,135 @@ Item {
     property bool frameEnabled: true
     property bool ambientOnly: false
     property bool burstOnly: false
-    property real washOpacity: 0.26
-    property real backdropOpacity: 0.46
-    property real glitchChance: 0.36
-    property real burstIntensity: 1.3
+    property real washOpacity: 0.22
+    property real backdropOpacity: 0.42
+    property real glitchChance: 0.32
+    property real burstIntensity: 1.05
 
-    readonly property bool glitchActive: spiderBurst.glitchActive
-    readonly property real glitchX: spiderBurst.glitchX
-    readonly property color glitchColorA: spiderBurst.glitchColorA
-    readonly property color glitchColorB: spiderBurst.glitchColorB
+    readonly property bool spiderActive: root.active && MediaThemeService.isSpiderVerse
+    readonly property bool doomActive: root.active && MediaThemeService.isDoomsday
+    readonly property bool snowActive: root.active && MediaThemeService.isChristmas
 
-    Item {
+    readonly property bool glitchActive: spiderBurstLoader.item ? spiderBurstLoader.item.glitchActive : false
+    readonly property real glitchX: spiderBurstLoader.item ? spiderBurstLoader.item.glitchX : 0
+    readonly property color glitchColorA: spiderBurstLoader.item ? spiderBurstLoader.item.glitchColorA : "#00e5ff"
+    readonly property color glitchColorB: spiderBurstLoader.item ? spiderBurstLoader.item.glitchColorB : "#ff2d8f"
+
+    // Clamp bright/white cover accents so dark cards never wash out white text.
+    function safeTint(c) {
+        const lum = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b
+        if (lum <= 0.55 || lum <= 0.001)
+            return c
+        const f = 0.55 / lum
+        return Qt.rgba(c.r * f, c.g * f, c.b * f, 1)
+    }
+
+    readonly property color tintA: root.safeTint(MediaThemeService.accentColor)
+    readonly property color tintB: root.safeTint(MediaThemeService.secondaryColor)
+    readonly property color tintC: root.safeTint(MediaThemeService.tertiaryColor)
+
+    // Native SceneGraph rounded gradient: zero offscreen FBO reallocation during island morph.
+    Rectangle {
         anchors.fill: parent
-        visible: !root.burstOnly && root.active && MediaThemeService.hasPalette && !MediaThemeService.isSpiderVerse
-        layer.enabled: root.cornerRadius > 0
-        layer.effect: OpacityMask {
-            maskSource: Item {
-                width: root.width
-                height: root.height
-                Rectangle {
-                    anchors.fill: parent
-                    radius: root.cornerRadius
-                    topLeftRadius: root.flatTop ? 0 : root.cornerRadius
-                    topRightRadius: root.flatTop ? 0 : root.cornerRadius
-                }
+        visible: !root.burstOnly && root.active && MediaThemeService.hasPalette && !root.spiderActive
+        radius: root.cornerRadius
+        topLeftRadius: root.flatTop ? 0 : root.cornerRadius
+        topRightRadius: root.flatTop ? 0 : root.cornerRadius
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop {
+                position: 0.0
+                color: Qt.rgba(root.tintA.r, root.tintA.g, root.tintA.b, root.washOpacity)
             }
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            radius: root.cornerRadius
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop {
-                    position: 0.0
-                    color: Qt.rgba(
-                        MediaThemeService.accentColor.r,
-                        MediaThemeService.accentColor.g,
-                        MediaThemeService.accentColor.b,
-                        root.washOpacity
-                    )
-                }
-                GradientStop {
-                    position: 0.5
-                    color: Qt.rgba(
-                        MediaThemeService.secondaryColor.r,
-                        MediaThemeService.secondaryColor.g,
-                        MediaThemeService.secondaryColor.b,
-                        root.washOpacity * 0.55
-                    )
-                }
-                GradientStop {
-                    position: 1.0
-                    color: Qt.rgba(
-                        MediaThemeService.tertiaryColor.r,
-                        MediaThemeService.tertiaryColor.g,
-                        MediaThemeService.tertiaryColor.b,
-                        root.washOpacity * 0.30
-                    )
-                }
+            GradientStop {
+                position: 0.52
+                color: Qt.rgba(root.tintB.r, root.tintB.g, root.tintB.b, root.washOpacity * 0.50)
             }
-        }
-
-        RadialGradient {
-            anchors.fill: parent
-            horizontalOffset: -width * 0.34
-            verticalOffset: -height * 0.15
-            horizontalRadius: width * 0.85
-            verticalRadius: height * 1.1
-            gradient: Gradient {
-                GradientStop {
-                    position: 0.0
-                    color: Qt.rgba(
-                        MediaThemeService.accentColor.r,
-                        MediaThemeService.accentColor.g,
-                        MediaThemeService.accentColor.b,
-                        0.32
-                    )
-                }
-                GradientStop {
-                    position: 0.55
-                    color: Qt.rgba(
-                        MediaThemeService.accentColor.r,
-                        MediaThemeService.accentColor.g,
-                        MediaThemeService.accentColor.b,
-                        0.10
-                    )
-                }
-                GradientStop { position: 1.0; color: "transparent" }
+            GradientStop {
+                position: 1.0
+                color: Qt.rgba(root.tintC.r, root.tintC.g, root.tintC.b, root.washOpacity * 0.22)
             }
-        }
-
-        RadialGradient {
-            anchors.fill: parent
-            horizontalOffset: width * 0.38
-            verticalOffset: height * 0.25
-            horizontalRadius: width * 0.80
-            verticalRadius: height * 1.05
-            gradient: Gradient {
-                GradientStop {
-                    position: 0.0
-                    color: Qt.rgba(
-                        MediaThemeService.secondaryColor.r,
-                        MediaThemeService.secondaryColor.g,
-                        MediaThemeService.secondaryColor.b,
-                        0.22
-                    )
-                }
-                GradientStop { position: 1.0; color: "transparent" }
-            }
-        }
-
-        Rectangle {
-            visible: root.frameEnabled
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.leftMargin: 18
-            anchors.rightMargin: 18
-            height: 2
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: "transparent" }
-                GradientStop { position: 0.3; color: MediaThemeService.accentColor }
-                GradientStop { position: 0.7; color: MediaThemeService.secondaryColor }
-                GradientStop { position: 1.0; color: "transparent" }
-            }
-            opacity: 0.75
         }
     }
 
-    SpiderVerseGlitchFx {
-        anchors.fill: parent
-        visible: !root.burstOnly
-        active: !root.burstOnly && root.active && MediaThemeService.isSpiderVerse
-        palette: MediaThemeService.hasPalette ? MediaThemeService.palette : []
-        ambientEnabled: true
-        burstEnabled: false
-        backdropSource: MediaThemeService.spiderVerseArtUrl
-        backdropOpacity: root.backdropOpacity
-        backdropCenterY: MediaThemeService.spiderVerseFilm === "beyond" ? 0.43 : 0.5
-        washOpacity: 0.14
-        halftoneEnabled: true
-        halftoneOpacity: 0.28
-        speedLinesEnabled: false
-        frameEnabled: root.frameEnabled
-        glowsEnabled: true
-        cornerRadius: root.cornerRadius
-        flatTop: root.flatTop
+    Rectangle {
+        visible: !root.burstOnly && root.frameEnabled && root.active && MediaThemeService.hasPalette && !root.spiderActive
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: 18
+        anchors.rightMargin: 18
+        height: 1.5
+        opacity: 0.70
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0.0; color: "transparent" }
+            GradientStop { position: 0.3; color: MediaThemeService.accentColor }
+            GradientStop { position: 0.7; color: MediaThemeService.secondaryColor }
+            GradientStop { position: 1.0; color: "transparent" }
+        }
     }
 
-    SpiderVerseGlitchFx {
-        id: spiderBurst
+    // Lazy-loaded special FX: zero overhead when playing normal songs.
+    Loader {
         anchors.fill: parent
-        visible: !root.ambientOnly
-        active: !root.ambientOnly && root.active && MediaThemeService.isSpiderVerse
-        palette: MediaThemeService.hasPalette ? MediaThemeService.palette : []
-        ambientEnabled: false
-        burstEnabled: true
-        posterSource: MediaThemeService.spiderVerseArtUrl
-        slicesEnabled: true
-        sliceOpacity: 0.65
-        glitchChance: root.glitchChance
-        burstSteps: 4
-        burstIntensity: root.burstIntensity
-        cornerRadius: root.cornerRadius
-        flatTop: root.flatTop
+        active: !root.burstOnly && root.spiderActive
+        sourceComponent: SpiderVerseGlitchFx {
+            active: true
+            palette: MediaThemeService.hasPalette ? MediaThemeService.palette : []
+            ambientEnabled: true
+            burstEnabled: false
+            backdropSource: MediaThemeService.spiderVerseArtUrl
+            backdropOpacity: root.backdropOpacity
+            backdropCenterY: MediaThemeService.spiderVerseFilm === "beyond" ? 0.43 : 0.5
+            washOpacity: 0.14
+            halftoneEnabled: true
+            halftoneOpacity: 0.24
+            speedLinesEnabled: false
+            frameEnabled: root.frameEnabled
+            glowsEnabled: false
+            cornerRadius: root.cornerRadius
+            flatTop: root.flatTop
+        }
     }
 
-    DoomKrackleAura {
+    Loader {
+        id: spiderBurstLoader
         anchors.fill: parent
-        visible: !root.burstOnly
-        active: !root.burstOnly && root.active && MediaThemeService.isDoomsday
-        outerBleed: false
-        cornerRadius: root.cornerRadius
+        active: !root.ambientOnly && root.spiderActive
+        sourceComponent: SpiderVerseGlitchFx {
+            active: true
+            palette: MediaThemeService.hasPalette ? MediaThemeService.palette : []
+            ambientEnabled: false
+            burstEnabled: true
+            posterSource: MediaThemeService.spiderVerseArtUrl
+            slicesEnabled: true
+            sliceOpacity: 0.62
+            glitchChance: root.glitchChance
+            burstSteps: 3
+            burstIntensity: root.burstIntensity
+            cornerRadius: root.cornerRadius
+            flatTop: root.flatTop
+        }
     }
 
-    MediaSnowFx {
+    Loader {
         anchors.fill: parent
-        visible: !root.ambientOnly
-        active: !root.ambientOnly && root.active && MediaThemeService.isChristmas
-        warmGold: MediaThemeService.isPolarExpress
-        cornerRadius: root.cornerRadius
+        active: !root.burstOnly && root.doomActive
+        sourceComponent: DoomKrackleAura {
+            active: true
+            outerBleed: false
+            cornerRadius: root.cornerRadius
+        }
+    }
+
+    Loader {
+        anchors.fill: parent
+        active: !root.ambientOnly && root.snowActive
+        sourceComponent: MediaSnowFx {
+            active: true
+            warmGold: MediaThemeService.isPolarExpress
+            cornerRadius: root.cornerRadius
+        }
     }
 }
