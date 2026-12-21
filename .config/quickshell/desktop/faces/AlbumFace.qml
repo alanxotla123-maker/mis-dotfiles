@@ -1,10 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Qt.labs.folderlistmodel
 import Qt5Compat.GraphicalEffects
 import Quickshell
-import Quickshell.Io
 
 import "../../theme"
 import "../../services"
@@ -14,130 +12,42 @@ Item {
 
     property string family: "4x2"
     property var ink: DesktopService.inkFor(null)
-    property string folderPath: Quickshell.env("HOME") + "/Pictures/Album"
-    property int intervalMs: 15000
 
-    property int currentIndex: 0
-    property var order: []
     property bool aOnTop: true
     property bool hovered: hoverArea.hovered
 
-    readonly property int photoCount: folderModel.count
-    readonly property bool hasPhotos: root.photoCount > 0
-
-    function rebuildOrder(keepCurrentIdx: int): void {
-        const n = root.photoCount
-        if (n <= 0) {
-            root.order = []
-            return
-        }
-        const arr = []
-        for (let i = 0; i < n; i++)
-            arr.push(i)
-        for (let i = n - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1))
-            const tmp = arr[i]
-            arr[i] = arr[j]
-            arr[j] = tmp
-        }
-        if (keepCurrentIdx >= 0 && n > 1 && arr[0] === keepCurrentIdx) {
-            const swap = arr[0]
-            arr[0] = arr[n - 1]
-            arr[n - 1] = swap
-        }
-        root.order = arr
-    }
-
-    function fileAt(pos: int): string {
-        if (root.photoCount <= 0)
-            return ""
-        if (root.order.length !== root.photoCount)
-            root.rebuildOrder(-1)
-        const safe = ((pos % root.photoCount) + root.photoCount) % root.photoCount
-        const modelIdx = root.order[safe]
-        const url = folderModel.get(modelIdx, "fileUrl")
-        return url ? String(url) : ""
-    }
-
-    function showIndex(pos: int): void {
-        if (!root.hasPhotos) {
+    function syncImage(): void {
+        const src = AlbumService.currentUrl
+        if (src === "") {
             imgA.source = ""
             imgB.source = ""
             return
         }
-        if (root.order.length !== root.photoCount)
-            root.rebuildOrder(-1)
-        const safe = ((pos % root.photoCount) + root.photoCount) % root.photoCount
-        root.currentIndex = safe
-        const src = root.fileAt(safe)
-        if (src === "")
+        const cur = root.aOnTop ? imgA : imgB
+        if (cur.source.toString() === src)
             return
-        const nextImg = root.aOnTop ? imgB : imgA
-        const curImg = root.aOnTop ? imgA : imgB
-        if (curImg.source.toString() === src)
-            return
-        nextImg.source = src
+        const nxt = root.aOnTop ? imgB : imgA
+        nxt.source = src
         root.aOnTop = !root.aOnTop
     }
 
-    function nextPhoto(): void {
-        if (root.photoCount <= 1)
-            return
-        if (root.currentIndex + 1 >= root.photoCount) {
-            const lastShown = root.order[root.currentIndex] ?? -1
-            root.rebuildOrder(lastShown)
-            root.showIndex(0)
-        } else {
-            root.showIndex(root.currentIndex + 1)
-        }
-        rotateTimer.restart()
+    Connections {
+        target: AlbumService
+        function onCurrentUrlChanged(): void { root.syncImage() }
     }
 
-    function prevPhoto(): void {
-        if (root.photoCount <= 1)
-            return
-        root.showIndex(root.currentIndex - 1)
-        rotateTimer.restart()
+    Component.onCompleted: root.syncImage()
+
+    onHoveredChanged: {
+        if (root.hovered)
+            AlbumService.hold()
+        else
+            AlbumService.release()
     }
 
-    function openFolder(): void {
-        openProc.running = false
-        openProc.command = ["xdg-open", root.folderPath]
-        openProc.running = true
-    }
-
-    Process {
-        id: openProc
-    }
-
-    FolderListModel {
-        id: folderModel
-        folder: "file://" + root.folderPath
-        nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.avif", "*.bmp", "*.JPG", "*.JPEG", "*.PNG", "*.WEBP"]
-        showDirs: false
-        showFiles: true
-        sortField: FolderListModel.Time
-        sortReversed: true
-
-        onCountChanged: {
-            if (count <= 0) {
-                root.currentIndex = 0
-                root.order = []
-                imgA.source = ""
-                imgB.source = ""
-            } else {
-                root.rebuildOrder(-1)
-                root.showIndex(0)
-            }
-        }
-    }
-
-    Timer {
-        id: rotateTimer
-        interval: root.intervalMs
-        running: root.visible && root.photoCount > 1 && !root.hovered && !DesktopService.editing
-        repeat: true
-        onTriggered: root.nextPhoto()
+    Component.onDestruction: {
+        if (root.hovered)
+            AlbumService.release()
     }
 
     HoverHandler {
@@ -150,14 +60,14 @@ Item {
         anchors.fill: parent
         radius: Theme.desktopRadius
         color: Qt.rgba(root.ink.ground.r, root.ink.ground.g, root.ink.ground.b,
-                       root.hasPhotos ? 0.92 : (DesktopService.opacityOf(null) / 100))
+                       AlbumService.hasPhotos ? 0.92 : (DesktopService.opacityOf(null) / 100))
         border.color: root.ink.border
         border.width: 1
         clip: true
 
         Item {
             anchors.fill: parent
-            visible: root.hasPhotos
+            visible: AlbumService.hasPhotos
             layer.enabled: true
             layer.effect: OpacityMask {
                 maskSource: Rectangle {
@@ -176,8 +86,10 @@ Item {
                 smooth: true
                 sourceSize.width: 960
                 sourceSize.height: 960
+                scale: root.aOnTop ? 1.07 : 1.0
                 opacity: root.aOnTop ? 1.0 : 0.0
                 Behavior on opacity { NumberAnimation { duration: 700; easing.type: Easing.InOutQuad } }
+                Behavior on scale { NumberAnimation { duration: 6000; easing.type: Easing.InOutSine } }
             }
 
             Image {
@@ -189,8 +101,10 @@ Item {
                 smooth: true
                 sourceSize.width: 960
                 sourceSize.height: 960
+                scale: root.aOnTop ? 1.0 : 1.07
                 opacity: root.aOnTop ? 0.0 : 1.0
                 Behavior on opacity { NumberAnimation { duration: 700; easing.type: Easing.InOutQuad } }
+                Behavior on scale { NumberAnimation { duration: 6000; easing.type: Easing.InOutSine } }
             }
 
             Rectangle {
@@ -208,12 +122,11 @@ Item {
             }
         }
 
-        // Empty state placeholder prompting user to drop photos in ~/Pictures/Album
         Column {
             anchors.centerIn: parent
             width: parent.width - 28
             spacing: 5
-            visible: !root.hasPhotos
+            visible: !AlbumService.hasPhotos
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -243,47 +156,35 @@ Item {
                 font.pixelSize: Theme.fontSizeLabel
                 color: root.ink.muted
             }
-
-            Text {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                elide: Text.ElideRight
-                text: "(Clic para abrir la carpeta)"
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeLabel
-                color: root.ink.accent
-            }
         }
 
-        // Click anywhere on photo to advance (or open folder when empty)
         MouseArea {
             anchors.fill: parent
             enabled: !DesktopService.editing
             cursorShape: Qt.PointingHandCursor
             onClicked: {
-                if (!root.hasPhotos)
-                    root.openFolder()
+                if (!AlbumService.hasPhotos)
+                    AlbumService.openFolder()
                 else
-                    root.nextPhoto()
+                    AlbumService.next()
             }
             onWheel: wheel => {
-                if (!root.hasPhotos)
+                if (!AlbumService.hasPhotos)
                     return
                 if (wheel.angleDelta.y > 0)
-                    root.prevPhoto()
+                    AlbumService.prev()
                 else if (wheel.angleDelta.y < 0)
-                    root.nextPhoto()
+                    AlbumService.next()
             }
         }
 
-        // Subtle hover overlay bar: photo index + prev/next + open folder button
         Row {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.margins: 10
             spacing: 6
-            visible: root.hasPhotos
+            visible: AlbumService.hasPhotos
             opacity: root.hovered ? 1.0 : 0.0
             Behavior on opacity { NumberAnimation { duration: 220 } }
 
@@ -297,7 +198,7 @@ Item {
                 Text {
                     id: counterText
                     anchors.centerIn: parent
-                    text: `${root.currentIndex + 1} / ${root.photoCount}`
+                    text: `${AlbumService.currentIndex + 1} / ${AlbumService.photoCount}`
                     font.family: Theme.fontMono
                     font.pixelSize: 10
                     font.weight: Font.DemiBold
@@ -306,48 +207,28 @@ Item {
             }
 
             Item {
-                width: Math.max(0, parent.width - counterText.implicitWidth - 14 - (root.photoCount > 1 ? 82 : 30))
+                width: Math.max(0, parent.width - counterText.implicitWidth - 14 - (AlbumService.photoCount > 1 ? 82 : 30))
                 height: 1
             }
 
             Rectangle {
-                visible: root.photoCount > 1
+                visible: AlbumService.photoCount > 1
                 width: 22
                 height: 22
                 radius: 11
                 color: Qt.rgba(0, 0, 0, 0.58)
-                Text {
-                    anchors.centerIn: parent
-                    text: "󰅁"
-                    font.family: Theme.fontMono
-                    font.pixelSize: 13
-                    color: "#ffffff"
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.prevPhoto()
-                }
+                Text { anchors.centerIn: parent; text: "󰅁"; font.family: Theme.fontMono; font.pixelSize: 13; color: "#ffffff" }
+                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: AlbumService.prev() }
             }
 
             Rectangle {
-                visible: root.photoCount > 1
+                visible: AlbumService.photoCount > 1
                 width: 22
                 height: 22
                 radius: 11
                 color: Qt.rgba(0, 0, 0, 0.58)
-                Text {
-                    anchors.centerIn: parent
-                    text: "󰅂"
-                    font.family: Theme.fontMono
-                    font.pixelSize: 13
-                    color: "#ffffff"
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.nextPhoto()
-                }
+                Text { anchors.centerIn: parent; text: "󰅂"; font.family: Theme.fontMono; font.pixelSize: 13; color: "#ffffff" }
+                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: AlbumService.next() }
             }
 
             Rectangle {
@@ -355,18 +236,8 @@ Item {
                 height: 22
                 radius: 11
                 color: Qt.rgba(0, 0, 0, 0.58)
-                Text {
-                    anchors.centerIn: parent
-                    text: "󰉋"
-                    font.family: Theme.fontMono
-                    font.pixelSize: 12
-                    color: "#ffffff"
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.openFolder()
-                }
+                Text { anchors.centerIn: parent; text: "󰉋"; font.family: Theme.fontMono; font.pixelSize: 12; color: "#ffffff" }
+                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: AlbumService.openFolder() }
             }
         }
     }

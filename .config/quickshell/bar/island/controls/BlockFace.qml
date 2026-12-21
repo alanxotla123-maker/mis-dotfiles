@@ -40,6 +40,7 @@ Item {
         brightness: brightnessBlock,
         appearance: appearanceBlock,
         media: mediaBlock,
+        album: albumBlock,
         weather: weatherBlock,
         calendar: calendarBlock,
         notifications: notificationsBlock,
@@ -137,6 +138,11 @@ Item {
     Component {
         id: mediaBlock
         MediaCard {}
+    }
+
+    Component {
+        id: albumBlock
+        AlbumCard {}
     }
 
     Component {

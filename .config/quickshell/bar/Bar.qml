@@ -252,6 +252,13 @@ PanelWindow {
             width: root.inert ? 0 : root.shapeRight - root.shapeLeft
             height: root.islandTopMargin + island.height + 12
         }
+
+        Region {
+            x: sides.x + barAlbumPill.x
+            y: barAlbumPill.y
+            width: (!root.inert && barAlbumPill.expanded) ? barAlbumPill.maskWidth : 0
+            height: (!root.inert && barAlbumPill.expanded) ? barAlbumPill.maskHeight : 0
+        }
     }
 
     // The reserve is `BarReserve.qml`'s, one strip per screen that outlives
@@ -1012,6 +1019,21 @@ PanelWindow {
                         duration: root.unified && root.sidesAway ? Theme.durationFast : Theme.durationMedium
                         easing.type: Theme.easing
                     }
+                }
+            }
+
+            BarAlbumPill {
+                id: barAlbumPill
+
+                x: leftZone.x + leftZone.width + Theme.capsuleSpacing
+                y: root.laneY
+                z: 20
+                active: !root.inert && !root.sidesAway && !island.expanded && !root.unified
+                opacity: root.sidesAway || root.unified ? 0 : 1
+                visible: opacity > 0
+
+                Behavior on opacity {
+                    NumberAnimation { duration: Theme.durationMedium; easing.type: Theme.easing }
                 }
             }
 

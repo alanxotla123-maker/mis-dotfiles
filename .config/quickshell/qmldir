@@ -19,6 +19,7 @@ singleton BrightnessService  1.0 services/BrightnessService.qml
 singleton OsdService         1.0 services/OsdService.qml
 singleton MediaService       1.0 services/MediaService.qml
 singleton MediaThemeService  1.0 services/MediaThemeService.qml
+singleton AlbumService       1.0 services/AlbumService.qml
 singleton LyricsService      1.0 services/LyricsService.qml
 singleton NotificationService 1.0 services/NotificationService.qml
 singleton FaceService        1.0 services/FaceService.qml
@@ -142,6 +143,7 @@ TrayWidget       1.0 bar/widgets/TrayWidget.qml
 BatteryWidget    1.0 bar/widgets/BatteryWidget.qml
 BarZone          1.0 bar/widgets/BarZone.qml
 BarChip          1.0 bar/widgets/BarChip.qml
+BarAlbumPill     1.0 bar/widgets/BarAlbumPill.qml
 
 IslandState      1.0 bar/island/IslandState.qml
 IslandRest       1.0 bar/island/IslandRest.qml
@@ -203,6 +205,7 @@ WorkspaceStyles       1.0 settings/WorkspaceStyles.qml
 ShortcutRow           1.0 settings/ShortcutRow.qml
 
 MediaCard        1.0 bar/island/controls/MediaCard.qml
+AlbumCard        1.0 bar/island/controls/AlbumCard.qml
 CalendarCard     1.0 bar/island/controls/CalendarCard.qml
 LockScreen       1.0 lock/LockScreen.qml
 LockSurface      1.0 lock/LockSurface.qml
