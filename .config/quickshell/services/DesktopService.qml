@@ -97,6 +97,8 @@ Singleton {
             return "spiderverse"
         if (widget && widget.id === "album")
             return "album"
+        if (widget && widget.id === "github")
+            return "github"
         const own = widget ? widget.theme : ""
         return own && root.themes.some(theme => theme.id === own)
             ? own : SettingsService.desktopTheme
@@ -158,6 +160,9 @@ Singleton {
         album: {
             album: ["2x2", "4x2", "4x4", "8x2"]
         },
+        github: {
+            github: ["4x2", "8x2", "4x4", "2x2"]
+        },
         sticker: {
             media: ["2x2", "4x2", "4x4"],           timer: ["2x2", "4x2"],
             claude: ["2x2", "4x2"],                 battery: ["2x2", "4x2"],
@@ -187,6 +192,8 @@ Singleton {
             return root.faces.spiderverse.spiderverse
         if (id === "album")
             return root.faces.album.album
+        if (id === "github")
+            return root.faces.github.github
         const table = root.faces[theme !== "" ? theme : SettingsService.desktopTheme]
             ?? root.faces.modern
         return table[id] ?? ["4x2"]
@@ -1295,7 +1302,8 @@ Singleton {
     function bare(widget: var): bool {
         return !!widget && (widget.id === "notes" || widget.id === "photo" || widget.id === "spectrum"
             || widget.id === "doomsday" || widget.id === "nsqk" || widget.id === "nsqk_qro"
-            || widget.id === "spiderverse" || widget.id === "album" || root.themeOf(widget) === "sticker")
+            || widget.id === "spiderverse" || widget.id === "album" || widget.id === "github"
+            || root.themeOf(widget) === "sticker")
     }
 
     function opacityOf(widget: var): int {

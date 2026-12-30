@@ -52,6 +52,8 @@ Item {
                 return spiderverse
             if (root.moduleId === "album")
                 return album
+            if (root.moduleId === "github")
+                return github
             if (root.analogue)
                 return analogue
             if (root.sticker)
@@ -106,6 +108,11 @@ Item {
     Component {
         id: album
         AlbumFace { family: root.family; ink: root.ink }
+    }
+
+    Component {
+        id: github
+        GithubFace { family: root.family; ink: root.ink }
     }
 
     Component {
