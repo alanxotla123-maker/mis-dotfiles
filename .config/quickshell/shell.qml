@@ -74,6 +74,8 @@ ShellRoot {
         void ProfileService.arrived
         // Lists the virtual camera, so a call can pick it.
         void CameraService.ready
+        // Syncs browser window border color with the active media palette.
+        void BrowserBorderService.active
     }
 
     // ── SCREENS ─────────────────────────────────────────────────────────────

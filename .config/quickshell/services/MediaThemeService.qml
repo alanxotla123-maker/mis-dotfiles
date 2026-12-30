@@ -136,7 +136,7 @@ Singleton {
 
     readonly property string resolvedArtUrl: root.cachedArtUrl !== "" ? root.cachedArtUrl : MediaService.artUrl
 
-    property color accentColor: {
+    readonly property color targetPrimary: {
         if (root.isDoomsday)
             return "#10b981"
         if (root.isPolarExpress)
@@ -150,7 +150,7 @@ Singleton {
         return Theme.accent
     }
 
-    property color secondaryColor: {
+    readonly property color targetSecondary: {
         if (root.isDoomsday)
             return "#34d399"
         if (root.isPolarExpress)
@@ -161,10 +161,10 @@ Singleton {
             return root.hasPalette ? root.dynamicSecondary : "#00e5ff"
         if (root.hasPalette && MediaService.artUrl !== "")
             return root.dynamicSecondary
-        return Qt.lighter(root.accentColor, 1.2)
+        return Qt.lighter(root.targetPrimary, 1.2)
     }
 
-    property color tertiaryColor: {
+    readonly property color targetTertiary: {
         if (root.isDoomsday)
             return "#67e8f9"
         if (root.isPolarExpress)
@@ -175,8 +175,12 @@ Singleton {
             return root.hasPalette ? root.dynamicAccent : "#a855f7"
         if (root.hasPalette && MediaService.artUrl !== "")
             return root.dynamicAccent
-        return Qt.lighter(root.secondaryColor, 1.2)
+        return Qt.lighter(root.targetSecondary, 1.2)
     }
+
+    property color accentColor: root.targetPrimary
+    property color secondaryColor: root.targetSecondary
+    property color tertiaryColor: root.targetTertiary
 
     readonly property var palette: [root.accentColor, root.secondaryColor, root.tertiaryColor]
 

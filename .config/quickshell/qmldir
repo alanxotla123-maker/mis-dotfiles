@@ -19,6 +19,7 @@ singleton BrightnessService  1.0 services/BrightnessService.qml
 singleton OsdService         1.0 services/OsdService.qml
 singleton MediaService       1.0 services/MediaService.qml
 singleton MediaThemeService  1.0 services/MediaThemeService.qml
+singleton BrowserBorderService 1.0 services/BrowserBorderService.qml
 singleton AlbumService       1.0 services/AlbumService.qml
 singleton LyricsService      1.0 services/LyricsService.qml
 singleton NotificationService 1.0 services/NotificationService.qml
