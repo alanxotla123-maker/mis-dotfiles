@@ -94,19 +94,23 @@ Item {
                     Image {
                         id: chipArt
                         anchors.fill: parent
-                        source: MediaThemeService.resolvedArtUrl
+                        source: MediaThemeService.markArtUrl
                         visible: source != "" && status === Image.Ready
-                        fillMode: Image.PreserveAspectCrop
+                        fillMode: MediaThemeService.spiderIconUrl !== "" ? Image.PreserveAspectFit : Image.PreserveAspectCrop
                         asynchronous: true
-                        sourceSize.width: 44
-                        sourceSize.height: 44
+                        sourceSize.width: 48
+                        sourceSize.height: 48
 
                         NumberAnimation on rotation {
-                            running: MediaService.playing && chipArt.visible
+                            running: MediaService.playing && chipArt.visible && MediaThemeService.spiderIconUrl === ""
                             loops: Animation.Infinite
                             from: 0
                             to: 360
                             duration: 5000
+                            onRunningChanged: {
+                                if (!running && MediaThemeService.spiderIconUrl !== "")
+                                    chipArt.rotation = 0
+                            }
                         }
                     }
 
@@ -156,6 +160,7 @@ Item {
                     anchors.fill: parent
                     artUrl: MediaThemeService.resolvedArtUrl
                     fallbackArtUrl: MediaService.artUrl
+                    badgeUrl: MediaThemeService.spiderIconUrl
                     spinning: MediaService.playing
                     accentColor: MediaThemeService.accentColor
                 }

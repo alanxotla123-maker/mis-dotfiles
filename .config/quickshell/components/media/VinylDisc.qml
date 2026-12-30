@@ -6,6 +6,7 @@ Item {
 
     property string artUrl: ""
     property string fallbackArtUrl: ""
+    property string badgeUrl: ""
     property bool spinning: false
     property real labelRatio: 0.56
     property real housingRadius: 12
@@ -160,6 +161,31 @@ Item {
                     radius: width / 2
                     color: "#090d14"
                 }
+            }
+        }
+        Rectangle {
+            id: badge
+            visible: root.badgeUrl !== "" && badgeImg.status === Image.Ready
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.margins: root.showHousing ? 4 : 0
+            width: Math.max(16, Math.min(34, Math.round(root.width * 0.30)))
+            height: width
+            radius: width / 2
+            color: Qt.rgba(0, 0, 0, 0.72)
+            border.width: 1
+            border.color: Qt.rgba(1, 1, 1, 0.25)
+
+            Image {
+                id: badgeImg
+                anchors.fill: parent
+                anchors.margins: 1
+                source: root.badgeUrl
+                fillMode: Image.PreserveAspectFit
+                smooth: true
+                mipmap: true
+                sourceSize.width: 68
+                sourceSize.height: 68
             }
         }
     }

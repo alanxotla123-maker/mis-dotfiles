@@ -57,6 +57,7 @@ Card {
                 Layout.preferredHeight: 58
                 artUrl: MediaThemeService.resolvedArtUrl
                 fallbackArtUrl: MediaService.artUrl
+                badgeUrl: MediaThemeService.spiderIconUrl
                 spinning: MediaService.playing
                 accentColor: MediaThemeService.accentColor
             }

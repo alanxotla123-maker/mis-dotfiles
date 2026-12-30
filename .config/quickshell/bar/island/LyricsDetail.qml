@@ -70,6 +70,7 @@ Item {
             housingRadius: width * Theme.pictureCorner * 0.5
             artUrl: MediaThemeService.resolvedArtUrl
             fallbackArtUrl: MediaService.artUrl
+            badgeUrl: MediaThemeService.spiderIconUrl
             spinning: MediaService.playing
             accentColor: MediaThemeService.accentColor
         }

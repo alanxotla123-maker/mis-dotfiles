@@ -320,12 +320,12 @@ Item {
                 Image {
                     id: art
                     anchors.fill: parent
-                    source: MediaThemeService.resolvedArtUrl
+                    source: MediaThemeService.markArtUrl
                     visible: source != "" && status === Image.Ready
-                    fillMode: Image.PreserveAspectCrop
+                    fillMode: MediaThemeService.spiderIconUrl !== "" ? Image.PreserveAspectFit : Image.PreserveAspectCrop
                     asynchronous: true
-                    sourceSize.width: 40
-                    sourceSize.height: 40
+                    sourceSize.width: 48
+                    sourceSize.height: 48
                 }
 
                 Text {

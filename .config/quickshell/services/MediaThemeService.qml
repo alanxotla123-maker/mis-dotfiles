@@ -98,6 +98,31 @@ Singleton {
         return "file://" + Quickshell.shellPath("assets/media/miles-spider-graffiti.png")
     }
 
+    readonly property bool isSpiderMan: {
+        if (!MediaService.available || root.haystack.trim() === "")
+            return false
+        if (root.isSpiderVerse)
+            return true
+        const keywords = [
+            "spider-man", "spiderman", "spider man", "spider.man", "spider_man",
+            "hombre araña", "hombre arana", "peter parker", "tu amigo y vecino"
+        ]
+        for (const kw of keywords) {
+            if (root.haystack.indexOf(kw) !== -1)
+                return true
+        }
+        return root.haystack.indexOf("spider") !== -1
+            && root.haystack.indexOf("brand new day") !== -1
+    }
+
+    readonly property string spiderIconUrl: {
+        if (root.isSpiderVerse)
+            return "file://" + Quickshell.shellPath("assets/media/miles-spider-logo.png")
+        if (root.isSpiderMan)
+            return "file://" + Quickshell.shellPath("assets/media/spiderman.png")
+        return ""
+    }
+
     readonly property bool isDoomsday: MediaService.available
         && /\bdoom\b|doomsday|doctor\s+doom|dr\.?\s*doom|mf\s+doom|latveria/i.test(root.haystack)
 
@@ -125,7 +150,7 @@ Singleton {
         return false
     }
 
-    readonly property bool hasSpecialTheme: root.isSpiderVerse || root.isDoomsday || root.isChristmas
+    readonly property bool hasSpecialTheme: root.isSpiderVerse || root.isSpiderMan || root.isDoomsday || root.isChristmas
 
     property bool hasPalette: false
     property color dynamicPrimary: Theme.accent
@@ -135,6 +160,7 @@ Singleton {
     property string _lastQueriedArt: ""
 
     readonly property string resolvedArtUrl: root.cachedArtUrl !== "" ? root.cachedArtUrl : MediaService.artUrl
+    readonly property string markArtUrl: root.spiderIconUrl !== "" ? root.spiderIconUrl : root.resolvedArtUrl
 
     readonly property color targetPrimary: {
         if (root.isDoomsday)
@@ -145,6 +171,8 @@ Singleton {
             return "#ef4444"
         if (root.isSpiderVerse)
             return root.hasPalette ? root.dynamicPrimary : "#ff2d55"
+        if (root.isSpiderMan)
+            return "#e23636"
         if (root.hasPalette && MediaService.artUrl !== "")
             return root.dynamicPrimary
         return Theme.accent
@@ -159,6 +187,8 @@ Singleton {
             return "#f87171"
         if (root.isSpiderVerse)
             return root.hasPalette ? root.dynamicSecondary : "#00e5ff"
+        if (root.isSpiderMan)
+            return "#1d4ed8"
         if (root.hasPalette && MediaService.artUrl !== "")
             return root.dynamicSecondary
         return Qt.lighter(root.targetPrimary, 1.2)
@@ -173,6 +203,8 @@ Singleton {
             return "#fca5a5"
         if (root.isSpiderVerse)
             return root.hasPalette ? root.dynamicAccent : "#a855f7"
+        if (root.isSpiderMan)
+            return "#ff4d4d"
         if (root.hasPalette && MediaService.artUrl !== "")
             return root.dynamicAccent
         return Qt.lighter(root.targetSecondary, 1.2)
