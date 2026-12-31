@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Qt5Compat.GraphicalEffects
 import Quickshell
+import Quickshell.Widgets
 
 import "../../theme"
 import "../../services"
@@ -214,7 +214,7 @@ Rectangle {
     }
 
     Timer {
-        interval: root.eventEnded ? 240 : 450
+        interval: root.eventEnded ? 400 : 1200
         running: root.visible
         repeat: true
         onTriggered: {
@@ -269,18 +269,12 @@ Rectangle {
             border.width: 1
         }
 
-        Item {
+        ClippingRectangle {
             id: crtScreen
             anchors.fill: parent
             anchors.margins: 4
-            layer.enabled: true
-            layer.effect: OpacityMask {
-                maskSource: Rectangle {
-                    width: crtScreen.width
-                    height: crtScreen.height
-                    radius: 7
-                }
-            }
+            radius: 7
+            color: "transparent"
 
             Image {
                 width: parent.width
@@ -289,8 +283,8 @@ Rectangle {
                 y: -Math.round(height * 0.084)
                 source: root.posterPath
                 fillMode: Image.PreserveAspectFit
-                sourceSize.width: 600
-                sourceSize.height: 858
+                sourceSize.width: 420
+                sourceSize.height: 600
                 smooth: true
                 asynchronous: true
                 opacity: 0.46

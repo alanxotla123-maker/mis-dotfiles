@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Qt5Compat.GraphicalEffects
 import Quickshell
+import Quickshell.Widgets
 
 import "../../theme"
 import "../../services"
@@ -65,17 +65,11 @@ Item {
         border.width: 1
         clip: true
 
-        Item {
+        ClippingRectangle {
             anchors.fill: parent
             visible: AlbumService.hasPhotos
-            layer.enabled: true
-            layer.effect: OpacityMask {
-                maskSource: Rectangle {
-                    width: frame.width
-                    height: frame.height
-                    radius: frame.radius
-                }
-            }
+            radius: frame.radius
+            color: "transparent"
 
             Image {
                 id: imgA
@@ -84,8 +78,8 @@ Item {
                 asynchronous: true
                 cache: true
                 smooth: true
-                sourceSize.width: 960
-                sourceSize.height: 960
+                sourceSize.width: 512
+                sourceSize.height: 512
                 scale: root.aOnTop ? 1.07 : 1.0
                 opacity: root.aOnTop ? 1.0 : 0.0
                 Behavior on opacity { NumberAnimation { duration: 700; easing.type: Easing.InOutQuad } }
@@ -99,8 +93,8 @@ Item {
                 asynchronous: true
                 cache: true
                 smooth: true
-                sourceSize.width: 960
-                sourceSize.height: 960
+                sourceSize.width: 512
+                sourceSize.height: 512
                 scale: root.aOnTop ? 1.0 : 1.07
                 opacity: root.aOnTop ? 0.0 : 1.0
                 Behavior on opacity { NumberAnimation { duration: 700; easing.type: Easing.InOutQuad } }

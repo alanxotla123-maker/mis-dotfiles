@@ -101,26 +101,24 @@ Item {
         anchors.fill: parent
         z: 0
 
-        RectangularGlow {
-            width: parent.width * 0.55
-            height: parent.height * 0.72
+        Rectangle {
+            width: parent.width * 0.58
+            height: parent.height * 0.80
             anchors.left: parent.left
+            anchors.leftMargin: -6
             anchors.verticalCenter: parent.verticalCenter
-            glowRadius: 22
-            spread: 0.04
-            color: Qt.rgba(255 / 255, 45 / 255, 85 / 255, 0.24)
-            cornerRadius: 24
+            radius: 28
+            color: Qt.rgba(255 / 255, 45 / 255, 85 / 255, 0.14)
         }
 
-        RectangularGlow {
-            width: parent.width * 0.55
-            height: parent.height * 0.72
+        Rectangle {
+            width: parent.width * 0.58
+            height: parent.height * 0.80
             anchors.right: parent.right
+            anchors.rightMargin: -6
             anchors.verticalCenter: parent.verticalCenter
-            glowRadius: 22
-            spread: 0.04
-            color: Qt.rgba(0 / 255, 229 / 255, 255 / 255, 0.22)
-            cornerRadius: 24
+            radius: 28
+            color: Qt.rgba(0 / 255, 229 / 255, 255 / 255, 0.12)
         }
     }
 

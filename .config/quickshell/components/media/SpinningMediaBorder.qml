@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Qt5Compat.GraphicalEffects
+import Quickshell.Widgets
 
 import "../../services"
 
@@ -10,6 +10,7 @@ Item {
 
     property real cornerRadius: 20
     property real borderWidth: 3
+    property color innerColor: "#0b0f19"
     property bool active: MediaService.available
         && (MediaThemeService.hasPalette || MediaThemeService.hasSpecialTheme)
         && !SettingsService.gameMode
@@ -47,8 +48,6 @@ Item {
         : root.baseTertiary
 
     readonly property real diag: Math.ceil(Math.sqrt(root.width * root.width + root.height * root.height)) + 8
-
-    visible: root.active && root.width > 0 && root.height > 0
 
     function scheduleNextBurst(): void {
         glitchIdle.interval = 900 + Math.floor(Math.random() * 1400)
@@ -103,39 +102,24 @@ Item {
             glitchIdle.stop()
     }
 
-    Item {
-        id: ringMask
+    // Pure SceneGraph rounded border using ClippingRectangle + rotating gradient + solid inner fill.
+    ClippingRectangle {
         anchors.fill: parent
-        visible: false
-        layer.enabled: true
+        radius: root.cornerRadius
+        color: root.innerColor
 
         Rectangle {
-            anchors.fill: parent
-            radius: root.cornerRadius
-            color: "transparent"
-            border.width: root.borderWidth
-            border.color: "white"
-        }
-    }
-
-    Item {
-        anchors.fill: parent
-        opacity: root.playing ? 1.0 : 0.72
-        Behavior on opacity { NumberAnimation { duration: 220 } }
-
-        layer.enabled: true
-        layer.effect: OpacityMask {
-            maskSource: ringMask
-        }
-
-        ConicalGradient {
-            id: grad
+            id: spinner
+            visible: root.active
             anchors.centerIn: parent
             width: root.diag
             height: root.diag
-            angle: root.glitchOn ? root.glitchAngle : spinAngle
+            opacity: root.playing ? 1.0 : 0.72
+            rotation: root.glitchOn ? root.glitchAngle : spinAngle
 
             property real spinAngle: 45
+
+            Behavior on opacity { NumberAnimation { duration: 220 } }
 
             NumberAnimation on spinAngle {
                 running: root.active && root.playing && root.visible && !root.glitchOn
@@ -146,12 +130,19 @@ Item {
             }
 
             gradient: Gradient {
+                orientation: Gradient.Horizontal
                 GradientStop { position: 0.00; color: root.stop0 }
-                GradientStop { position: 0.25; color: root.stop1 }
-                GradientStop { position: 0.50; color: root.stop2 }
-                GradientStop { position: 0.75; color: root.stop3 }
-                GradientStop { position: 1.00; color: root.stop0 }
+                GradientStop { position: 0.32; color: root.stop1 }
+                GradientStop { position: 0.68; color: root.stop2 }
+                GradientStop { position: 1.00; color: root.stop3 }
             }
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: root.active ? root.borderWidth : 0
+            radius: Math.max(0, root.cornerRadius - (root.active ? root.borderWidth : 0))
+            color: root.innerColor
         }
     }
 }
