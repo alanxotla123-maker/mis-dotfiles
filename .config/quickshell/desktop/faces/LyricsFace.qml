@@ -51,10 +51,58 @@ Item {
 
     // ── THE LINES ───────────────────────────────────────────────────────────
 
+    Column {
+        anchors.centerIn: lines
+        spacing: 10
+        visible: LyricsService.loading
+
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: 7
+
+            Repeater {
+                model: 3
+                Rectangle {
+                    required property int index
+                    width: 8
+                    height: 8
+                    radius: 4
+                    color: (MediaThemeService.hasSpecialTheme || MediaThemeService.hasPalette)
+                        ? MediaThemeService.accentColor : "#ffffff"
+
+                    SequentialAnimation on opacity {
+                        running: LyricsService.loading && root.visible
+                        loops: Animation.Infinite
+                        PauseAnimation { duration: index * 140 }
+                        NumberAnimation { from: 0.25; to: 1.0; duration: 360; easing.type: Easing.InOutSine }
+                        NumberAnimation { from: 1.0; to: 0.25; duration: 360; easing.type: Easing.InOutSine }
+                    }
+
+                    SequentialAnimation on scale {
+                        running: LyricsService.loading && root.visible
+                        loops: Animation.Infinite
+                        PauseAnimation { duration: index * 140 }
+                        NumberAnimation { from: 0.72; to: 1.18; duration: 360; easing.type: Easing.InOutSine }
+                        NumberAnimation { from: 1.18; to: 0.72; duration: 360; easing.type: Easing.InOutSine }
+                    }
+                }
+            }
+        }
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: "Buscando letra"
+            font.family: Theme.fontFamily
+            font.pixelSize: 12
+            font.weight: Font.Medium
+            color: Qt.rgba(1, 1, 1, 0.56)
+        }
+    }
+
     Text {
         anchors.centerIn: lines
         width: lines.width
-        visible: !LyricsService.available || LyricsService.instrumental
+        visible: !LyricsService.loading && (!LyricsService.available || LyricsService.instrumental)
         // Silent with nothing playing, except while arranging, so it can be found.
         text: LyricsService.status !== "" ? Tr.t(LyricsService.status)
             : DesktopService.editing && !MediaService.available ? Tr.t("Nothing playing") : ""
@@ -63,7 +111,7 @@ Item {
         font.family: Theme.fontFamily
         font.pixelSize: root.size
         font.weight: Font.Bold
-        color: root.ink.muted
+        color: Qt.rgba(1, 1, 1, 0.55)
     }
 
     ListView {
