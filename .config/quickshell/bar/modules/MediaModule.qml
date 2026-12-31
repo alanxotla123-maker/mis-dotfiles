@@ -96,19 +96,20 @@ Item {
                         anchors.fill: parent
                         source: MediaThemeService.markArtUrl
                         visible: source != "" && status === Image.Ready
-                        fillMode: MediaThemeService.spiderIconUrl !== "" ? Image.PreserveAspectFit : Image.PreserveAspectCrop
+                        fillMode: (MediaThemeService.themeIconUrl !== "" && !MediaThemeService.themeIconIsSquareArt)
+                            ? Image.PreserveAspectFit : Image.PreserveAspectCrop
                         asynchronous: true
                         sourceSize.width: 48
                         sourceSize.height: 48
 
                         NumberAnimation on rotation {
-                            running: MediaService.playing && chipArt.visible && MediaThemeService.spiderIconUrl === ""
+                            running: MediaService.playing && chipArt.visible && MediaThemeService.themeIconUrl === ""
                             loops: Animation.Infinite
                             from: 0
                             to: 360
                             duration: 5000
                             onRunningChanged: {
-                                if (!running && MediaThemeService.spiderIconUrl !== "")
+                                if (!running && MediaThemeService.themeIconUrl !== "")
                                     chipArt.rotation = 0
                             }
                         }
@@ -160,7 +161,7 @@ Item {
                     anchors.fill: parent
                     artUrl: MediaThemeService.resolvedArtUrl
                     fallbackArtUrl: MediaService.artUrl
-                    badgeUrl: MediaThemeService.spiderIconUrl
+                    badgeUrl: MediaThemeService.themeIconUrl
                     spinning: MediaService.playing
                     accentColor: MediaThemeService.accentColor
                 }

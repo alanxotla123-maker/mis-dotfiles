@@ -322,7 +322,8 @@ Item {
                     anchors.fill: parent
                     source: MediaThemeService.markArtUrl
                     visible: source != "" && status === Image.Ready
-                    fillMode: MediaThemeService.spiderIconUrl !== "" ? Image.PreserveAspectFit : Image.PreserveAspectCrop
+                    fillMode: (MediaThemeService.themeIconUrl !== "" && !MediaThemeService.themeIconIsSquareArt)
+                        ? Image.PreserveAspectFit : Image.PreserveAspectCrop
                     asynchronous: true
                     sourceSize.width: 48
                     sourceSize.height: 48

@@ -115,13 +115,45 @@ Singleton {
             && root.haystack.indexOf("brand new day") !== -1
     }
 
-    readonly property string spiderIconUrl: {
+    readonly property bool isBabyxxitaMor: {
+        if (!MediaService.available || root.haystack.trim() === "")
+            return false
+        const h = root.haystack
+        const directKeywords = [
+            "babyxxita", "babyxta", "bbysita mor", "green print",
+            "romansexx", "dualingo", "gs2 vol 2", "gs2 vol. 2",
+            "gs vol. 2", "gs vol 2"
+        ]
+        for (const kw of directKeywords) {
+            if (h.indexOf(kw) !== -1)
+                return true
+        }
+        const byCollabArtist = h.indexOf("feid") !== -1
+            || h.indexOf("ferxxo") !== -1
+            || h.indexOf("alvaro diaz") !== -1
+            || h.indexOf("álvaro díaz") !== -1
+            || h.indexOf("alvarito") !== -1
+        if (byCollabArtist) {
+            const trackKeywords = ["lagrimita", "los tuyos si", "los tuyos sí"]
+            for (const tk of trackKeywords) {
+                if (h.indexOf(tk) !== -1)
+                    return true
+            }
+        }
+        return false
+    }
+
+    readonly property string themeIconUrl: {
         if (root.isSpiderVerse)
             return "file://" + Quickshell.shellPath("assets/media/miles-spider-logo.png")
         if (root.isSpiderMan)
             return "file://" + Quickshell.shellPath("assets/media/spiderman.png")
+        if (root.isBabyxxitaMor)
+            return "file://" + Quickshell.shellPath("assets/media/babyxxita-mor.png")
         return ""
     }
+
+    readonly property bool themeIconIsSquareArt: root.isBabyxxitaMor
 
     readonly property bool isDoomsday: MediaService.available
         && /\bdoom\b|doomsday|doctor\s+doom|dr\.?\s*doom|mf\s+doom|latveria/i.test(root.haystack)
@@ -150,7 +182,7 @@ Singleton {
         return false
     }
 
-    readonly property bool hasSpecialTheme: root.isSpiderVerse || root.isSpiderMan || root.isDoomsday || root.isChristmas
+    readonly property bool hasSpecialTheme: root.isSpiderVerse || root.isSpiderMan || root.isBabyxxitaMor || root.isDoomsday || root.isChristmas
 
     property bool hasPalette: false
     property color dynamicPrimary: Theme.accent
@@ -160,7 +192,7 @@ Singleton {
     property string _lastQueriedArt: ""
 
     readonly property string resolvedArtUrl: root.cachedArtUrl !== "" ? root.cachedArtUrl : MediaService.artUrl
-    readonly property string markArtUrl: root.spiderIconUrl !== "" ? root.spiderIconUrl : root.resolvedArtUrl
+    readonly property string markArtUrl: root.themeIconUrl !== "" ? root.themeIconUrl : root.resolvedArtUrl
 
     readonly property color targetPrimary: {
         if (root.isDoomsday)
@@ -173,6 +205,8 @@ Singleton {
             return root.hasPalette ? root.dynamicPrimary : "#ff2d55"
         if (root.isSpiderMan)
             return "#e23636"
+        if (root.isBabyxxitaMor)
+            return "#22c55e"
         if (root.hasPalette && MediaService.artUrl !== "")
             return root.dynamicPrimary
         return Theme.accent
@@ -189,6 +223,8 @@ Singleton {
             return root.hasPalette ? root.dynamicSecondary : "#00e5ff"
         if (root.isSpiderMan)
             return "#1d4ed8"
+        if (root.isBabyxxitaMor)
+            return "#9333ea"
         if (root.hasPalette && MediaService.artUrl !== "")
             return root.dynamicSecondary
         return Qt.lighter(root.targetPrimary, 1.2)
@@ -205,6 +241,8 @@ Singleton {
             return root.hasPalette ? root.dynamicAccent : "#a855f7"
         if (root.isSpiderMan)
             return "#ff4d4d"
+        if (root.isBabyxxitaMor)
+            return "#ff6b1a"
         if (root.hasPalette && MediaService.artUrl !== "")
             return root.dynamicAccent
         return Qt.lighter(root.targetSecondary, 1.2)

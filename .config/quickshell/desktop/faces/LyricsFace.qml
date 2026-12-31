@@ -14,6 +14,7 @@ import QtQuick.Effects
 
 import "../../theme"
 import "../../services"
+import "../../components/media"
 
 // Only the words, the same in every theme: the player is its own widget. In
 // every family the lines running past, with the sung one held in the middle
@@ -32,6 +33,21 @@ Item {
 
     Component.onCompleted: LyricsService.subscribe()
     Component.onDestruction: LyricsService.release()
+
+    LyricsTranslator {
+        id: translator
+    }
+
+    HoverHandler {
+        id: cardHover
+        enabled: !DesktopService.editing
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        radius: Theme.desktopRadius
+        color: "#0b0f19"
+    }
 
     // ── THE LINES ───────────────────────────────────────────────────────────
 
@@ -78,7 +94,7 @@ Item {
             maskSpreadAtMin: 1
         }
 
-        delegate: Text {
+        delegate: Column {
             id: verse
 
             required property var modelData
@@ -87,18 +103,48 @@ Item {
             readonly property int away: LyricsService.current < 0
                 ? (LyricsService.synced ? verse.index + 1 : 1)
                 : Math.abs(verse.index - LyricsService.current)
+            readonly property string lineText: verse.modelData.text !== "" ? verse.modelData.text : "♪"
+            readonly property string translated: verse.away === 0 ? translator.lineAt(verse.index) : ""
+            readonly property bool showTranslation: verse.translated !== ""
+                && verse.translated.toLowerCase() !== verse.lineText.toLowerCase()
 
             width: lines.width
-            text: verse.modelData.text !== "" ? verse.modelData.text : "♪"
-            wrapMode: Text.Wrap
-            font.family: Theme.fontFamily
-            font.pixelSize: root.size
-            font.weight: Font.Bold
-            color: root.ink.text
-            opacity: verse.away === 0 ? 1 : Math.max(0.2, 0.45 - 0.1 * (verse.away - 1))
+            spacing: 2
 
-            Behavior on opacity {
-                NumberAnimation { duration: Theme.durationMorph; easing.type: Theme.easing }
+            Text {
+                width: verse.width
+                text: verse.lineText
+                wrapMode: Text.Wrap
+                font.family: Theme.fontFamily
+                font.pixelSize: root.size
+                font.weight: Font.Bold
+                color: verse.away === 0 && (MediaThemeService.hasSpecialTheme || MediaThemeService.hasPalette)
+                    ? MediaThemeService.accentColor : "#ffffff"
+                opacity: verse.away === 0 ? 1 : Math.max(0.2, 0.45 - 0.1 * (verse.away - 1))
+
+                Behavior on color {
+                    ColorAnimation { duration: 320; easing.type: Theme.easing }
+                }
+                Behavior on opacity {
+                    NumberAnimation { duration: Theme.durationMorph; easing.type: Theme.easing }
+                }
+            }
+
+            Text {
+                width: verse.width
+                visible: verse.showTranslation
+                text: verse.translated
+                wrapMode: Text.Wrap
+                font.family: Theme.fontFamily
+                font.pixelSize: Math.max(11, root.size - 5)
+                font.weight: Font.Medium
+                font.italic: true
+                color: (MediaThemeService.hasSpecialTheme || MediaThemeService.hasPalette)
+                    ? MediaThemeService.secondaryColor : Qt.rgba(1, 1, 1, 0.80)
+
+                Behavior on color {
+                    ColorAnimation { duration: 320; easing.type: Theme.easing }
+                }
             }
         }
     }
@@ -115,5 +161,51 @@ Item {
             GradientStop { position: 0.8; color: "white" }
             GradientStop { position: 1.0; color: "transparent" }
         }
+    }
+
+    Rectangle {
+        id: esToggle
+        z: 12
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.topMargin: 10
+        anchors.rightMargin: 12
+        width: esLabel.implicitWidth + 14
+        height: 20
+        radius: 10
+        visible: !DesktopService.editing && LyricsService.available && !LyricsService.instrumental
+        opacity: cardHover.hovered ? 0.95 : (translator.enabled ? 0.50 : 0.28)
+        color: translator.enabled
+            ? Qt.rgba(MediaThemeService.accentColor.r, MediaThemeService.accentColor.g, MediaThemeService.accentColor.b, 0.28)
+            : Qt.rgba(1, 1, 1, 0.08)
+        border.width: 1
+        border.color: translator.enabled
+            ? Qt.rgba(MediaThemeService.accentColor.r, MediaThemeService.accentColor.g, MediaThemeService.accentColor.b, 0.72)
+            : Qt.rgba(1, 1, 1, 0.22)
+
+        Behavior on opacity { NumberAnimation { duration: 180 } }
+
+        Text {
+            id: esLabel
+            anchors.centerIn: parent
+            text: translator.loading ? "..." : "ES"
+            color: translator.enabled ? "#ffffff" : Qt.rgba(1, 1, 1, 0.65)
+            font.family: Theme.fontFamily
+            font.pixelSize: 9
+            font.weight: Font.Bold
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: translator.toggle()
+        }
+    }
+
+    SpinningMediaBorder {
+        anchors.fill: parent
+        z: 10
+        cornerRadius: Theme.desktopRadius
+        borderWidth: 3
     }
 }

@@ -166,7 +166,7 @@ Item {
             housingRadius: width * Theme.pictureCorner
             artUrl: MediaThemeService.resolvedArtUrl
             fallbackArtUrl: MediaService.artUrl
-            badgeUrl: MediaThemeService.spiderIconUrl
+            badgeUrl: MediaThemeService.themeIconUrl
             spinning: MediaService.playing
             accentColor: MediaThemeService.accentColor
         }
